@@ -28,6 +28,9 @@
                         <!-- <div style="display:table-cell; width:75%; vertical-align:middle; text-align:left; font-size:35px; font-weight:bold; color:#333; padding:1px 0;">
                             <span t-field="o.company_id.name"/>
                         </div> -->
+						<div style="display:table-cell; width:25%; vertical-align:middle; text-align:left; padding:1px 0;">
+                            <span>GC26+CMW, Sector 142, Noida, Uttar Pradesh 201304</span>
+                        </div>
                         
                         <!-- RIGHT LOGO -->
                         <div style="display:table-cell; width:25%; vertical-align:middle; text-align:right; padding:1px 0;">
