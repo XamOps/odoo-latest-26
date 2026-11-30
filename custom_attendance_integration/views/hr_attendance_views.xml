@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_attendance_tree_integration" model="ir.ui.view">
+        <field name="name">hr.attendance.list.integration</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='check_out']" position="after">
+                <field name="attendance_status" widget="badge" optional="show"
+                       decoration-success="attendance_status == 'on_time'"
+                       decoration-warning="attendance_status in ('late', 'early', 'late_early')"
+                       decoration-danger="attendance_status == 'incomplete'"/>
+                <field name="attendance_source" widget="badge" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="view_attendance_tree_management_integration" model="ir.ui.view">
+        <field name="name">hr.attendance.list.management.integration</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.view_attendance_tree_management"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='check_out']" position="after">
+                <field name="attendance_status" widget="badge" optional="show"/>
+                <field name="attendance_source" widget="badge" optional="show"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_form_integration" model="ir.ui.view">
+        <field name="name">hr.attendance.form.integration</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group[@name='group_employee']" position="inside">
+                <field name="attendance_source"/>
+                <field name="attendance_status"/>
+                <field name="external_ref" invisible="not external_ref"
+                       groups="hr_attendance.group_hr_attendance_user"/>
+                <field name="sync_log_id" invisible="not sync_log_id"
+                       groups="hr_attendance.group_hr_attendance_user"/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_attendance_view_filter_integration" model="ir.ui.view">
+        <field name="name">hr_attendance_view_filter.integration</field>
+        <field name="model">hr.attendance</field>
+        <field name="inherit_id" ref="hr_attendance.hr_attendance_view_filter"/>
+        <field name="arch" type="xml">
+            <xpath expr="//filter[@name='check_in_filter']" position="after">
+                <filter string="Last 7 Days" name="last_seven_days" domain="[('check_in', '&gt;=', '-7d')]"/>
+                <separator/>
+                <filter string="Manual" name="source_manual" domain="[('attendance_source', 'in', ('manual', False))]"/>
+                <filter string="Biometric" name="source_biometric" domain="[('attendance_source', '=', 'biometric')]"/>
+                <filter string="API" name="source_api" domain="[('attendance_source', '=', 'api')]"/>
+                <separator/>
+                <filter string="Late Arrival" name="status_late" domain="[('attendance_status', 'in', ('late', 'late_early'))]"/>
+                <filter string="Early Departure" name="status_early" domain="[('attendance_status', 'in', ('early', 'late_early'))]"/>
+                <filter string="No Check-Out" name="status_incomplete" domain="[('attendance_status', '=', 'incomplete')]"/>
+            </xpath>
+            <xpath expr="//filter[@name='groupby_mode_in']" position="after">
+                <filter string="Source" name="groupby_source" context="{'group_by': 'attendance_source'}"/>
+                <filter string="Status" name="groupby_status" context="{'group_by': 'attendance_status'}"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

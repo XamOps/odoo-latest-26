@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Disabled by default: enable it once a provider is configured. -->
+    <record id="ir_cron_attendance_sync" model="ir.cron">
+        <field name="name">Attendance: synchronize external attendance</field>
+        <field name="model_id" ref="model_attendance_sync_config"/>
+        <field name="state">code</field>
+        <field name="code">model._cron_run_sync()</field>
+        <field name="user_id" ref="base.user_root"/>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+        <field name="active" eval="False"/>
+    </record>
+</odoo>
