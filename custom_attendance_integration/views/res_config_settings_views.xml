@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_integration" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.integration</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr_attendance.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='hr_attendance']" position="inside">
+                <block title="Attendance Status" name="attendance_status_setting_container">
+                    <setting string="Shift Start" company_dependent="1"
+                             help="Check-ins after this time plus the grace period are flagged as late.">
+                        <field name="attendance_shift_start" widget="float_time"/>
+                    </setting>
+                    <setting string="Shift End" company_dependent="1"
+                             help="Check-outs before this time minus the grace period are flagged as early departures.">
+                        <field name="attendance_shift_end" widget="float_time"/>
+                    </setting>
+                    <setting string="Grace Period" company_dependent="1" help="Tolerance in minutes.">
+                        <field name="attendance_late_grace"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

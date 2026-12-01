@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_attendance_sync_config_admin,attendance.sync.config.admin,model_attendance_sync_config,hr_attendance.group_hr_attendance_manager,1,1,1,1
+access_attendance_sync_log_admin,attendance.sync.log.admin,model_attendance_sync_log,hr_attendance.group_hr_attendance_manager,1,0,0,1
+access_attendance_sync_log_hr_manager,attendance.sync.log.hr.manager,model_attendance_sync_log,hr_attendance.group_hr_attendance_user,1,0,0,0
+access_attendance_sync_log_line_admin,attendance.sync.log.line.admin,model_attendance_sync_log_line,hr_attendance.group_hr_attendance_manager,1,0,0,1
+access_attendance_sync_log_line_hr_manager,attendance.sync.log.line.hr.manager,model_attendance_sync_log_line,hr_attendance.group_hr_attendance_user,1,0,0,0
