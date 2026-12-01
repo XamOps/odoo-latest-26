@@ -16,7 +16,7 @@ class AttendanceSyncValidator(models.AbstractModel):
     _name = 'attendance.sync.validator'
     _description = "Attendance Synchronization Validator"
 
-    def _normalize(self, raw, tz_name, provider_code):
+    def _normalize(self, raw, tz_name, provider_code, enforce_date=False):
         """Validate one external row and return a normalized dict (UTC naive datetimes).
 
         Raises InvalidAttendanceRecord with a human readable reason.
@@ -35,7 +35,8 @@ class AttendanceSyncValidator(models.AbstractModel):
         if source not in ALLOWED_EXTERNAL_SOURCES:
             raise InvalidAttendanceRecord("Unsupported source %r" % str(source)[:30])
 
-        check_in = local_to_utc_naive(parse_naive_datetime(raw.get('check_in'), 'check_in'), tz_name)
+        local_in = parse_naive_datetime(raw.get('check_in'), 'check_in')
+        check_in = local_to_utc_naive(local_in, tz_name)
         check_out = None
         if raw.get('check_out'):
             check_out = local_to_utc_naive(parse_naive_datetime(raw.get('check_out'), 'check_out'), tz_name)
@@ -44,7 +45,10 @@ class AttendanceSyncValidator(models.AbstractModel):
             if check_out - check_in > MAX_SHIFT:
                 raise InvalidAttendanceRecord("Attendance longer than 24 hours")
         if raw.get('attendance_date'):
-            parse_naive_datetime('%s 00:00:00' % raw['attendance_date'], 'attendance_date')
+            attendance_day = parse_naive_datetime('%s 00:00:00' % raw['attendance_date'], 'attendance_date').date()
+            if enforce_date and local_in.date() != attendance_day:
+                raise InvalidAttendanceRecord(
+                    "check_in (%s) is not on the attendance date (%s)" % (local_in.date(), attendance_day))
         if check_in > fields.Datetime.now() + MAX_FUTURE:
             raise InvalidAttendanceRecord("check_in is in the future")
 

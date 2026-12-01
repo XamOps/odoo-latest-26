@@ -16,6 +16,16 @@ class AttendanceProviderBase(models.AbstractModel):
     _name = 'attendance.provider.base'
     _description = "Attendance Provider Interface"
 
+    def _fetch_batch(self, config, date_from, date_to):
+        """Return ``(rows, watermark, ignored)``.
+
+        ``watermark`` is the highest source record id read (None for providers that are
+        not incremental) and ``ignored`` counts source rows that are not attendance
+        (e.g. weekly off). The default wraps ``_fetch_records`` so existing providers
+        keep working unchanged.
+        """
+        return self._fetch_records(config, date_from, date_to), None, 0
+
     def _fetch_records(self, config, date_from, date_to):
         """Return a list of dicts (date_from/date_to are inclusive ``date`` objects)::
 

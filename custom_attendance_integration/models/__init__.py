@@ -8,6 +8,7 @@ from . import attendance_sync_log
 from . import attendance_sync_config
 from . import attendance_provider_base
 from . import attendance_provider_dummy_api
+from . import attendance_provider_sqlserver
 from . import attendance_dummy_dataset
 from . import attendance_sync_validator
 from . import attendance_sync_mapper

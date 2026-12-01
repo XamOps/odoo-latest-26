@@ -52,13 +52,14 @@ class AttendanceSyncService(models.AbstractModel):
                 }))
 
         try:
-            raw_rows = config._get_provider()._fetch_records(config, date_from, date_to)
+            raw_rows, watermark, ignored = config._get_provider()._fetch_batch(config, date_from, date_to)
         except Exception as exc:  # provider failures must never break the caller
             _logger.exception("Attendance sync %s: provider failed", config.code)
             self._finish(log, config, 'failed', counters, lines, message=str(exc))
             return log
 
         counters['received'] = len(raw_rows)
+        counters['skipped'] += ignored
         try:
             self._process(config, log, raw_rows, counters, reject)
         except Exception as exc:  # unexpected programming/data error: report, don't crash
@@ -72,6 +73,10 @@ class AttendanceSyncService(models.AbstractModel):
             state = 'failed'
         else:
             state = 'partial'
+        # Advance the incremental watermark only when something was usable; if every
+        # row was rejected (e.g. no employee mapped yet) the next run retries them.
+        if watermark and state != 'failed' and watermark > config.last_source_id:
+            config.last_source_id = watermark
         self._finish(log, config, state, counters, lines)
         return log
 
@@ -80,7 +85,8 @@ class AttendanceSyncService(models.AbstractModel):
         valid = []
         for raw in raw_rows:
             try:
-                valid.append((raw, validator._normalize(raw, config.timezone, config.code)))
+                valid.append((raw, validator._normalize(
+                    raw, config.timezone, config.code, config.enforce_attendance_date)))
             except InvalidAttendanceRecord as exc:
                 reject('invalid', raw, str(exc))
 

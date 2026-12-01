@@ -8,6 +8,19 @@ from odoo.tests.common import HttpCase, TransactionCase
 from ..models.dummy_data import previous_workday
 
 
+ENV_PREFIXES = ('SQL_SERVER_', 'ATTENDANCE_SOURCE', 'SSL_CERT_FILE')
+
+
+def isolate_environment(test_case):
+    """Run a test without the deployment's SQL_SERVER_* / ATTENDANCE_SOURCE / SSL_CERT_FILE variables."""
+    from unittest.mock import patch
+    import os
+    clean = {k: v for k, v in os.environ.items() if not k.startswith(ENV_PREFIXES)}
+    patcher = patch.dict(os.environ, clean, clear=True)
+    patcher.start()
+    test_case.addCleanup(patcher.stop)
+
+
 class AttendanceIntegrationMixin:
 
     @classmethod
