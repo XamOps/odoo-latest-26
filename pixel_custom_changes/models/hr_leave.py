@@ -73,44 +73,44 @@ class ResPartner(models.Model):
         leave_to_approve = self.env['hr.leave']
         leave_to_validate = self.env['hr.leave']
 
-        # Keep standard Odoo behavior for non-two-step approvals
+        # Keep standard Odoo flow for other approval types
         standard_leaves = self.filtered(
             lambda leave: leave.validation_type != 'both'
         )
 
-        # Custom approval workflow for two-step approvals
+        # Custom two-step approval
         custom_leaves = self - standard_leaves
 
         for leave in custom_leaves:
 
             employee = leave.employee_id
 
-            # Both fields are res.users Many2one fields
+            # Approvers configured on Employee
+            time_off_manager = employee.leave_manager_id
             hr_responsible = employee.hr_responsible_id
-            time_off_approver = employee.leave_manager_id
 
+            is_manager = time_off_manager == current_user
             is_hr_responsible = hr_responsible == current_user
-            is_time_off_approver = time_off_approver == current_user
 
             # Case 1: Both approvers are the same user
             if (
-                    hr_responsible
-                    and hr_responsible == time_off_approver
-                    and is_hr_responsible
+                    time_off_manager
+                    and time_off_manager == hr_responsible
+                    and is_manager
             ):
                 leave_to_validate += leave
 
-            # Case 2: First approval by HR Responsible
+            # Case 2: First approval by Time Off Manager
             elif (
                     leave.state == 'confirm'
-                    and is_hr_responsible
+                    and is_manager
             ):
                 leave_to_approve += leave
 
-            # Case 3: Second approval by Time Off
+            # Case 3: Second approval by HR Responsible
             elif (
                     leave.state == 'validate1'
-                    and is_time_off_approver
+                    and is_hr_responsible
             ):
                 leave_to_validate += leave
 
@@ -120,18 +120,18 @@ class ResPartner(models.Model):
                     'at the current approval stage.'
                 ))
 
-        # First approval: HR Responsible
+        # First approval: Time Off Manager
         if leave_to_approve:
             leave_to_approve.write({
                 'state': 'validate1',
                 'first_approver_id': current_employee.id,
             })
 
-        # Final approval: Time Off or same user
+        # Final approval: HR Responsible or same user
         if leave_to_validate:
             leave_to_validate._action_validate(check_state)
 
-        # Original Odoo approval logic for other configurations
+        # Standard Odoo approval flow
         if standard_leaves:
             super(HrLeave, standard_leaves).action_approve(check_state)
 
