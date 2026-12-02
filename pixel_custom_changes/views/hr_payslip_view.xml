@@ -39,6 +39,9 @@
 <!--			<xpath expr="//button[@name='action_payslip_cancel']" position="after">-->
 <!--            	<button string="Print" name="action_print_custom_payslip" type="object" invisible="not line_ids"/>-->
 <!--	        </xpath>-->
+             <xpath expr="//page[@name='account_info']//field[@name='name']" position="after">
+                <field name="arrears" readonly="state not in ('draft', 'verify')"/>
+            </xpath>
         </field>
     </record>
 </odoo>

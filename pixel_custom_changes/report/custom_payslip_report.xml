@@ -166,7 +166,7 @@
                     
                             <tbody id="payslip_lines">
                     
-                                <t t-set="max_lines" t-value="max(len(earning_lines), len(deduction_lines))"/>
+                                <t t-set="max_lines" t-value="max(len(earning_lines) + (1 if o.arrears else 0), len(deduction_lines))"/>
                     
                                 <t t-foreach="range(max_lines)" t-as="i">
                     
@@ -177,11 +177,17 @@
                                             <t t-if="i &lt; len(earning_lines)">
                                                 <span t-field="earning_lines[i].name"/>
                                             </t>
+                                            <t t-elif="o.arrears and i == len(earning_lines)">
+                                                <strong>Arrears</strong>
+                                            </t>
                                         </td>
                     
                                         <td id="payslip_line_amount" style="padding:7px 12px; text-align:right;">
                                             <t t-if="i &lt; len(earning_lines)">
                                                 <span t-out="earning_lines[i].total"/>
+                                            </t>
+                                            <t t-elif="o.arrears and i == len(earning_lines)">
+                                                <strong t-out="o.arrears"/>
                                             </t>
                                         </td>
                     
