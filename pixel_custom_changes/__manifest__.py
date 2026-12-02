@@ -37,6 +37,7 @@
         "views/res_config_settings_views.xml",
         'views/hr_employee_views.xml',
         'views/hr_version_view.xml',
+        'views/hr_version_pf_view.xml',
         'views/hr_leave_view.xml',
         'views/hr_payslip_view.xml',
         'report/custom_payslip_report.xml',
