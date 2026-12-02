@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hr_contract_template_view_form_pixel_pf" model="ir.ui.view">
+        <field name="name">hr.contract.template.view.form.pixel.pf</field>
+        <field name="model">hr.version</field>
+        <field name="inherit_id" ref="l10n_in_hr_payroll.hr_contract_template_view_form"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='l10n_in_leave_travel_percentage']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_standard_allowance_percentage']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_pf_employee_percentage']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_pf_employee_percentage']" position="after">
+                <field name="pixel_pf_employee_percent" widget="percentage" digits="[1,2]" class="o_hr_narrow_field ms-4"/>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_pf_employer_percentage']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_pf_employer_percentage']" position="after">
+                <field name="pixel_pf_employer_percent" widget="percentage" digits="[1,2]" class="o_hr_narrow_field ms-4"/>
+            </xpath>
+           <xpath expr="//field[@name='l10n_in_pf_employer_type']" position="after">
+                <label for="pixel_pf_wage"/>
+                <div class="o_row">
+                    <field name="pixel_pf_wage"/>
+                    <span>/ month</span>
+                </div>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="hr_employee_view_form_in_inherit_pixel_pf" model="ir.ui.view">
+        <field name="name">hr.employee.form.in.inherit.pixel.pf</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="l10n_in_hr_payroll.hr_employee_view_form_in_inherit"/>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='l10n_in_leave_travel_percentage']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_standard_allowance_percentage']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_pf_employee_percentage']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_pf_employee_percentage']" position="after">
+                <field name="pixel_pf_employee_percent" widget="percentage" digits="[1,2]" class="o_hr_narrow_field ms-4"/>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_pf_employer_percentage']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_pf_employer_percentage']" position="after">
+                <field name="pixel_pf_employer_percent" widget="percentage" digits="[1,2]" class="o_hr_narrow_field ms-4"/>
+            </xpath>
+            <xpath expr="//field[@name='l10n_in_pf_employer_percentage']" position="after">
+                <field name="pixel_pf_wage" invisible="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
