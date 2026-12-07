@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Keep the standard CRM landing page (Sales > My Pipeline).
+         The vendor's "Dashboard" menu (crm_dashboard.crm_dashboard_menu, sequence 0) is the first
+         CRM sub-menu; without an explicit root action Odoo would open the first sub-menu with an
+         action, i.e. the dashboard. Pinning the root to Odoo's own default action keeps CRM
+         opening exactly as before, while "Dashboard" stays the first item in the CRM menu bar. -->
+    <record id="crm.crm_menu_root" model="ir.ui.menu">
+        <field name="action" ref="crm.action_your_pipeline"/>
+    </record>
+</odoo>
