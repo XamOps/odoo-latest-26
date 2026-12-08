@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.xammer</field>
+        <field name="model">res.config.settings</field>
+        <field name="priority" eval="90"/>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app data-string="Xammer AI" string="Xammer AI" name="xammer_livechat_ai" groups="base.group_system">
+                    <block title="Gemini" name="xammer_gemini">
+                        <setting string="API Key" help="Read only from the server configuration file, never from the database.">
+                            <field name="xammer_api_key_configured" readonly="1"/>
+                            <div class="text-muted" invisible="xammer_api_key_configured">
+                                Add <code><field name="xammer_api_key_option" class="d-inline" readonly="1"/> = ...</code>
+                                to the <code>[options]</code> section of the Odoo configuration file and restart Odoo.
+                            </div>
+                        </setting>
+                        <setting string="Model" help="Gemini model used for every answer (e.g. gemini-3.8-flash).">
+                            <field name="xammer_model"/>
+                        </setting>
+                        <setting string="Timeout" help="Maximum time for one AI answer, in seconds (5-60).">
+                            <field name="xammer_timeout"/>
+                        </setting>
+                        <setting string="Connection" help="Sends a tiny request to Gemini with the saved settings.">
+                            <button name="action_xammer_test_connection" type="object" string="Test Connection"
+                                    icon="oi-arrow-right" class="btn-link"/>
+                        </setting>
+                    </block>
+                    <block title="Cost Estimation" name="xammer_cost">
+                        <setting string="Token Prices" help="Your Gemini price per 1M tokens, used to estimate the cost of each answer.">
+                            <div class="row">
+                                <label for="xammer_price_input_per_1m" class="col-lg-6 o_light_label"/>
+                                <field name="xammer_price_input_per_1m" class="col-lg-4"/>
+                            </div>
+                            <div class="row">
+                                <label for="xammer_price_output_per_1m" class="col-lg-6 o_light_label"/>
+                                <field name="xammer_price_output_per_1m" class="col-lg-4"/>
+                            </div>
+                        </setting>
+                    </block>
+                    <block title="Limits" name="xammer_limits">
+                        <setting string="Daily Conversations" help="New conversations a website visitor may start per rolling 24 hours (0 = no limit). Per-conversation limits are set on the chatbot steps.">
+                            <field name="xammer_max_conversations_per_day"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="xammer_settings_action" model="ir.actions.act_window">
+        <field name="name">Xammer AI Settings</field>
+        <field name="res_model">res.config.settings</field>
+        <field name="view_id" ref="res_config_settings_view_form"/>
+        <field name="view_mode">form</field>
+        <field name="context">{'module': 'xammer_livechat_ai', 'bin_size': False}</field>
+    </record>
+</odoo>

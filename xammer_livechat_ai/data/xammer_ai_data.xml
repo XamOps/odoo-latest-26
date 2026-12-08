@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Default system parameters (non-secret). The Gemini key goes in odoo.conf: xammer_gemini_api_key -->
+    <record id="param_model" model="ir.config_parameter">
+        <field name="key">xammer_livechat_ai.model</field>
+        <field name="value">gemini-3.8-flash</field>
+    </record>
+    <record id="param_timeout" model="ir.config_parameter">
+        <field name="key">xammer_livechat_ai.timeout</field>
+        <field name="value">20</field>
+    </record>
+    <record id="param_max_conversations_per_day" model="ir.config_parameter">
+        <field name="key">xammer_livechat_ai.max_conversations_per_day</field>
+        <field name="value">3</field>
+    </record>
+
+    <!-- Knowledge profile: fill in Live Chat > Configuration > Xammer AI Knowledge -->
+    <record id="xammer_ai_profile_default" model="xammer.ai.profile">
+        <field name="name">Xammer Website</field>
+        <field name="bot_display_name">Xammer Assistant</field>
+        <field name="company_name">Xammer</field>
+        <field name="response_style">concise</field>
+    </record>
+
+    <!-- Chatbot script. Attach it to a Live Chat channel rule to activate it. -->
+    <record id="xammer_chatbot_script" model="chatbot.script">
+        <field name="title">Xammer Assistant</field>
+    </record>
+
+    <record id="step_welcome" model="chatbot.script.step">
+        <field name="chatbot_script_id" ref="xammer_chatbot_script"/>
+        <field name="sequence">10</field>
+        <field name="step_type">text</field>
+        <field name="message">Hi! I'm the Xammer assistant.</field>
+    </record>
+    <record id="step_ai" model="chatbot.script.step">
+        <field name="chatbot_script_id" ref="xammer_chatbot_script"/>
+        <field name="sequence">20</field>
+        <field name="step_type">xammer_ai</field>
+        <field name="message">Ask me anything about our services.</field>
+        <field name="xammer_profile_id" ref="xammer_ai_profile_default"/>
+        <field name="xammer_contact_after">3</field>
+        <field name="xammer_max_ai_messages">15</field>
+    </record>
+    <record id="step_contact" model="chatbot.script.step">
+        <field name="chatbot_script_id" ref="xammer_chatbot_script"/>
+        <field name="sequence">30</field>
+        <field name="step_type">xammer_contact</field>
+        <field name="message">To help you further, I'll take a few details for our team.</field>
+        <field name="xammer_profile_id" ref="xammer_ai_profile_default"/>
+    </record>
+    <record id="step_create_lead" model="chatbot.script.step">
+        <field name="chatbot_script_id" ref="xammer_chatbot_script"/>
+        <field name="sequence">40</field>
+        <field name="step_type">create_lead_and_forward</field>
+        <field name="message">I'm connecting you with a member of our team.</field>
+    </record>
+    <record id="step_ai_after_lead" model="chatbot.script.step">
+        <field name="chatbot_script_id" ref="xammer_chatbot_script"/>
+        <field name="sequence">50</field>
+        <field name="step_type">xammer_ai</field>
+        <field name="message">Is there anything else I can help you with?</field>
+        <field name="xammer_profile_id" ref="xammer_ai_profile_default"/>
+        <field name="xammer_contact_after">0</field>
+        <field name="xammer_max_ai_messages">15</field>
+    </record>
+    <record id="step_forward" model="chatbot.script.step">
+        <field name="chatbot_script_id" ref="xammer_chatbot_script"/>
+        <field name="sequence">60</field>
+        <field name="step_type">forward_operator</field>
+        <field name="message">Let me connect you with a member of our team.</field>
+    </record>
+    <record id="step_ai_no_operator" model="chatbot.script.step">
+        <field name="chatbot_script_id" ref="xammer_chatbot_script"/>
+        <field name="sequence">70</field>
+        <field name="step_type">xammer_ai</field>
+        <field name="message">No one from our team is available right now. They will get back to you soon. Can I help with anything else?</field>
+        <field name="xammer_profile_id" ref="xammer_ai_profile_default"/>
+        <field name="xammer_contact_after">0</field>
+        <field name="xammer_max_ai_messages">15</field>
+    </record>
+
+    <!-- Routing between steps (set after all steps exist) -->
+    <record id="step_ai" model="chatbot.script.step">
+        <field name="xammer_contact_step_id" ref="step_contact"/>
+        <field name="xammer_handover_step_id" ref="step_forward"/>
+    </record>
+    <record id="step_contact" model="chatbot.script.step">
+        <field name="xammer_next_step_id" ref="step_create_lead"/>
+    </record>
+    <record id="step_ai_after_lead" model="chatbot.script.step">
+        <field name="xammer_handover_step_id" ref="step_forward"/>
+    </record>
+    <record id="step_ai_no_operator" model="chatbot.script.step">
+        <field name="xammer_handover_step_id" ref="step_forward"/>
+    </record>
+</odoo>

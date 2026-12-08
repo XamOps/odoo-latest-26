@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Multi-company: knowledge is only visible in the companies it belongs to (or all when empty). -->
+    <record id="xammer_ai_profile_company_rule" model="ir.rule">
+        <field name="name">Xammer AI profile: multi-company</field>
+        <field name="model_id" ref="model_xammer_ai_profile"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="xammer_ai_service_company_rule" model="ir.rule">
+        <field name="name">Xammer AI service: multi-company</field>
+        <field name="model_id" ref="model_xammer_ai_service"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="xammer_ai_faq_company_rule" model="ir.rule">
+        <field name="name">Xammer AI FAQ: multi-company</field>
+        <field name="model_id" ref="model_xammer_ai_faq"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
