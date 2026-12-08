@@ -1,0 +1,14 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_xammer_ai_profile_operator,xammer.ai.profile operator,model_xammer_ai_profile,im_livechat.im_livechat_group_user,1,0,0,0
+access_xammer_ai_profile_manager,xammer.ai.profile manager,model_xammer_ai_profile,im_livechat.im_livechat_group_manager,1,1,1,1
+access_xammer_ai_service_operator,xammer.ai.service operator,model_xammer_ai_service,im_livechat.im_livechat_group_user,1,0,0,0
+access_xammer_ai_service_manager,xammer.ai.service manager,model_xammer_ai_service,im_livechat.im_livechat_group_manager,1,1,1,1
+access_xammer_ai_faq_operator,xammer.ai.faq operator,model_xammer_ai_faq,im_livechat.im_livechat_group_user,1,0,0,0
+access_xammer_ai_faq_manager,xammer.ai.faq manager,model_xammer_ai_faq,im_livechat.im_livechat_group_manager,1,1,1,1
+access_xammer_ai_turn_manager,xammer.ai.turn manager,model_xammer_ai_turn,im_livechat.im_livechat_group_manager,1,0,0,0
+access_xammer_ai_turn_admin,xammer.ai.turn admin,model_xammer_ai_turn,base.group_system,1,0,0,1
+access_xammer_ai_report_manager,xammer.ai.report manager,model_xammer_ai_report,im_livechat.im_livechat_group_manager,1,0,0,0
+access_xammer_ai_report_admin,xammer.ai.report admin,model_xammer_ai_report,base.group_system,1,0,0,0
+access_xammer_ai_profile_admin,xammer.ai.profile admin,model_xammer_ai_profile,base.group_system,1,1,1,1
+access_xammer_ai_service_admin,xammer.ai.service admin,model_xammer_ai_service,base.group_system,1,1,1,1
+access_xammer_ai_faq_admin,xammer.ai.faq admin,model_xammer_ai_faq,base.group_system,1,1,1,1
