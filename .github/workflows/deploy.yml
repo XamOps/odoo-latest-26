@@ -3,7 +3,7 @@ name: Deploy to Preprod
 on:
   push:
     branches:
-      - preprod
+      - main
 
 permissions:
   contents: read
