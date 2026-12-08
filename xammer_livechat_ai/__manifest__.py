@@ -19,7 +19,9 @@ scripts of Odoo Community.
 """,
     'author': 'Pixelwave Infotech',
     'website': 'https://pixelwaveinfotech.com',
-    'depends': ['website_livechat', 'crm_livechat'],
+    # website_crm_livechat (auto-installed with website + crm_livechat) also overrides the lead values;
+    # depending on it guarantees the Xammer lead mapping is applied after it.
+    'depends': ['website_livechat', 'crm_livechat', 'website_crm_livechat'],
     'external_dependencies': {'python': ['requests']},
     'data': [
         'security/security.xml',
