@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_xammer_ai_knowledge" name="Xammer AI Knowledge"
+              parent="im_livechat.livechat_config" action="xammer_ai_profile_action"
+              groups="im_livechat.im_livechat_group_manager,base.group_system" sequence="25"/>
+    <menuitem id="menu_xammer_ai_settings" name="Xammer AI Settings"
+              parent="im_livechat.livechat_config" action="xammer_settings_action"
+              groups="base.group_system" sequence="26"/>
+    <menuitem id="menu_xammer_ai_reporting_conversations" name="AI Conversations"
+              parent="im_livechat.menu_reporting_livechat" action="xammer_ai_report_action"
+              groups="im_livechat.im_livechat_group_manager,base.group_system" sequence="40"/>
+    <menuitem id="menu_xammer_ai_reporting_turns" name="AI Responses"
+              parent="im_livechat.menu_reporting_livechat" action="xammer_ai_turn_action"
+              groups="im_livechat.im_livechat_group_manager,base.group_system" sequence="41"/>
+</odoo>

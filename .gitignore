@@ -1,0 +1,25 @@
+# Python compiled files (Odoo and Python create these on every run)
+__pycache__/
+*.py[cod]
+
+# macOS / editors
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Secrets and local environment (never commit)
+.env
+*.env
+!.env.example
+*.secret
+*.pem
+*.key
+*.crt
+*.pfx
+
+# Local artifacts
+*.log
+*.dump
+*.tgz
+docs/

@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- ================================================================ shell -->
+    <t t-name="crm_dashboard_landing.CrmProDashboard">
+        <div class="o_crm_pro" t-att-class="{'o_crm_pro_collapsed': state.collapsed}">
+
+            <!-- sidebar -->
+            <aside class="o_crm_pro_sidebar" aria-label="Dashboard navigation">
+                <div class="o_crm_pro_brand">
+                    <span class="o_crm_pro_brand_logo"><i class="fa fa-pie-chart"/></span>
+                    <span class="o_crm_pro_brand_text">CRM Analytics</span>
+                </div>
+                <nav class="o_crm_pro_nav">
+                    <t t-foreach="state.sections" t-as="section" t-key="section.key">
+                        <a href="#" role="button"
+                           class="o_crm_pro_nav_item"
+                           t-att-class="{'active': state.section === section.key}"
+                           t-att-data-section="section.key"
+                           t-att-title="section.label"
+                           t-att-aria-current="state.section === section.key ? 'page' : false"
+                           t-on-click.prevent="() => this.selectSection(section)">
+                            <i t-attf-class="fa {{section.icon}} fa-fw"/>
+                            <span class="o_crm_pro_nav_label" t-esc="section.label"/>
+                            <i t-if="section.action" class="fa fa-external-link o_crm_pro_nav_ext"/>
+                        </a>
+                    </t>
+                </nav>
+                <button type="button" class="o_crm_pro_collapse_btn" t-on-click="toggleSidebar"
+                        t-att-title="state.collapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+                        t-att-aria-expanded="state.collapsed ? 'false' : 'true'">
+                    <i t-attf-class="fa {{state.collapsed ? 'fa-angle-double-right' : 'fa-angle-double-left'}}"/>
+                    <span class="o_crm_pro_nav_label">Collapse</span>
+                </button>
+            </aside>
+
+            <!-- main -->
+            <div class="o_crm_pro_main">
+                <header class="o_crm_pro_header">
+                    <div class="o_crm_pro_header_title">
+                        <nav class="o_crm_pro_breadcrumb" aria-label="breadcrumb">
+                            <a href="#" t-on-click.prevent="openCrm">CRM</a>
+                            <i class="fa fa-angle-right"/>
+                            <a href="#" t-on-click.prevent="() => this.selectSection(state.sections[0])">Dashboard</a>
+                            <t t-if="state.section !== 'overview'">
+                                <i class="fa fa-angle-right"/>
+                                <span t-esc="currentSection.label"/>
+                            </t>
+                        </nav>
+                        <h1 class="o_crm_pro_title" t-esc="currentSection.label"/>
+                    </div>
+                    <div class="o_crm_pro_header_tools">
+                        <div class="o_crm_pro_filters" t-if="state.section !== 'reports'">
+                            <select class="form-select form-select-sm o_crm_pro_period" aria-label="Period"
+                                    t-on-change="onPeriodChange">
+                                <t t-foreach="periods" t-as="p" t-key="p.key">
+                                    <option t-att-value="p.key" t-att-selected="p.key === state.period" t-esc="p.label"/>
+                                </t>
+                            </select>
+                            <t t-if="state.period === 'custom'">
+                                <input type="date" class="form-control form-control-sm o_crm_pro_date_from" aria-label="From"
+                                       t-att-value="state.dateFrom" t-on-change="(ev) => this.onDateChange('dateFrom', ev)"/>
+                                <input type="date" class="form-control form-control-sm o_crm_pro_date_to" aria-label="To"
+                                       t-att-value="state.dateTo" t-on-change="(ev) => this.onDateChange('dateTo', ev)"/>
+                            </t>
+                            <select class="form-select form-select-sm o_crm_pro_team" aria-label="Sales team"
+                                    t-on-change="(ev) => this.onFilterChange('teamId', ev)">
+                                <option value="">All teams</option>
+                                <t t-foreach="teamOptions" t-as="team" t-key="team.id">
+                                    <option t-att-value="team.id" t-att-selected="isSelected('teamId', team.id)" t-esc="team.name"/>
+                                </t>
+                            </select>
+                            <select class="form-select form-select-sm o_crm_pro_user" aria-label="Salesperson"
+                                    t-on-change="(ev) => this.onFilterChange('userId', ev)">
+                                <option value="">All salespersons</option>
+                                <t t-foreach="userOptions" t-as="u" t-key="u.id">
+                                    <option t-att-value="u.id" t-att-selected="isSelected('userId', u.id)" t-esc="u.name"/>
+                                </t>
+                            </select>
+                            <div class="o_crm_pro_search">
+                                <i class="fa fa-search"/>
+                                <input type="search" class="form-control form-control-sm" placeholder="Search tables…"
+                                       aria-label="Search tables" t-att-value="state.search" t-on-input="onSearch"/>
+                            </div>
+                            <button type="button" class="btn btn-sm btn-light o_crm_pro_refresh" title="Refresh"
+                                    t-att-disabled="state.loading" t-on-click="refresh">
+                                <i t-attf-class="fa fa-refresh {{state.loading ? 'fa-spin' : ''}}"/>
+                            </button>
+                        </div>
+                        <div class="o_crm_pro_user_chip" t-att-title="user.login">
+                            <img t-att-src="user.avatar" alt=""/>
+                            <span t-esc="user.name"/>
+                        </div>
+                    </div>
+                </header>
+
+                <div class="o_crm_pro_content">
+                    <div t-if="state.error" class="alert alert-danger o_crm_pro_error d-flex align-items-center" role="alert">
+                        <i class="fa fa-exclamation-triangle me-2"/>
+                        <span class="flex-grow-1" t-esc="state.error"/>
+                        <button type="button" class="btn btn-sm btn-outline-danger" t-on-click="refresh">Retry</button>
+                    </div>
+                    <div t-if="state.loading and !state.data" class="o_crm_pro_loading">
+                        <i class="fa fa-circle-o-notch fa-spin"/> Loading dashboard…
+                    </div>
+
+                    <t t-if="state.data">
+                        <div t-att-class="{'o_crm_pro_stale': state.loading}">
+                            <!-- KPI cards -->
+                            <div class="o_crm_pro_kpis" t-if="kpis.length">
+                                <t t-foreach="kpis" t-as="kpi" t-key="kpi.key">
+                                    <button type="button" class="o_crm_pro_kpi" t-att-data-kpi="kpi.key"
+                                            t-on-click="() => this.openKpi(kpi)" t-att-title="kpi.hint">
+                                        <span class="o_crm_pro_kpi_icon"><i t-attf-class="fa {{kpi.icon}}"/></span>
+                                        <span class="o_crm_pro_kpi_body">
+                                            <span class="o_crm_pro_kpi_label" t-esc="kpi.label"/>
+                                            <span class="o_crm_pro_kpi_value" t-esc="kpi.display"/>
+                                            <span class="o_crm_pro_kpi_hint" t-esc="kpi.hint"/>
+                                        </span>
+                                    </button>
+                                </t>
+                            </div>
+
+                            <t t-if="state.section === 'overview'" t-call="crm_dashboard_landing.SectionOverview"/>
+                            <t t-elif="state.section === 'leads'" t-call="crm_dashboard_landing.SectionLeads"/>
+                            <t t-elif="state.section === 'opportunities'" t-call="crm_dashboard_landing.SectionOpportunities"/>
+                            <t t-elif="state.section === 'pipeline'" t-call="crm_dashboard_landing.SectionPipeline"/>
+                            <t t-elif="state.section === 'activities'" t-call="crm_dashboard_landing.SectionActivities"/>
+                            <t t-elif="state.section === 'performance'" t-call="crm_dashboard_landing.SectionPerformance"/>
+                            <t t-elif="state.section === 'teams'" t-call="crm_dashboard_landing.SectionTeams"/>
+                            <t t-elif="state.section === 'reports'" t-call="crm_dashboard_landing.SectionReports"/>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </div>
+    </t>
+
+    <!-- ================================================================ sections -->
+    <t t-name="crm_dashboard_landing.SectionOverview">
+        <div class="o_crm_pro_grid">
+            <CrmProChart title="'Opportunities by stage'" subtitle="'Open, created in period'" type="'bar'" testId="'opportunities_by_stage'"
+                         data="chart('opportunities_by_stage')" series="['count']" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Monthly lead generation'" type="'line'" testId="'monthly_leads'"
+                         data="chart('monthly_leads')" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Won vs lost'" type="'bar'" testId="'won_lost'"
+                         data="chart('won_lost')" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Revenue trend'" subtitle="'Won revenue by month'" type="'line'" format="'currency'" testId="'revenue_trend'"
+                         currencyId="currencyId" data="chart('revenue_trend')" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Salesperson performance'" type="'horizontalBar'" format="'currency'" testId="'salesperson_performance'"
+                         currencyId="currencyId" data="chart('salesperson_performance')" series="['won_revenue']" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Sales team performance'" type="'bar'" format="'currency'" testId="'team_performance'"
+                         currencyId="currencyId" data="chart('team_performance')" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Lead sources'" type="'doughnut'" testId="'lead_sources'"
+                         data="chart('lead_sources')" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Activity status'" type="'doughnut'" testId="'activity_status'"
+                         data="chart('activity_status')" chartAvailable="state.chartAvailable"/>
+        </div>
+        <div class="o_crm_pro_grid o_crm_pro_grid_tables">
+            <CrmProTable t-if="state.sections.some((s) => s.key === 'leads')" title="'Recent leads'" icon="'fa-user-plus'" testId="'recent_leads'"
+                         columns="columns.lead" rows="table('recent_leads')" search="state.search" onOpen.bind="openLead"/>
+            <CrmProTable title="'Recent opportunities'" icon="'fa-handshake-o'" testId="'recent_opportunities'" currencyId="currencyId"
+                         columns="columns.opportunity" rows="table('recent_opportunities')" search="state.search" onOpen.bind="openLead"/>
+            <CrmProTable title="'Upcoming activities'" icon="'fa-calendar-check-o'" testId="'upcoming_activities'"
+                         columns="columns.activity" rows="table('upcoming_activities')" search="state.search" onOpen.bind="openLead"
+                         emptyText="'No upcoming activities.'"/>
+            <CrmProTable title="'Top salespersons'" icon="'fa-star'" testId="'top_salespersons'" currencyId="currencyId"
+                         columns="columns.performer" rows="table('top_salespersons')" search="state.search" onOpen.bind="openSalesperson"/>
+            <CrmProTable title="'Recent won opportunities'" icon="'fa-trophy'" testId="'recent_won'" currencyId="currencyId"
+                         columns="columns.won" rows="table('recent_won')" search="state.search" onOpen.bind="openLead"/>
+        </div>
+    </t>
+
+    <t t-name="crm_dashboard_landing.SectionLeads">
+        <div class="o_crm_pro_grid">
+            <CrmProChart title="'Leads by stage'" subtitle="'Created in period'" type="'bar'" testId="'leads_by_stage'"
+                         data="chart('leads_by_stage')" series="['count']" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Monthly lead generation'" type="'line'" testId="'monthly_leads'"
+                         data="chart('monthly_leads')" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Lead sources'" type="'doughnut'" testId="'lead_sources'"
+                         data="chart('lead_sources')" chartAvailable="state.chartAvailable"/>
+        </div>
+        <CrmProTable title="'Recent leads'" icon="'fa-user-plus'" testId="'recent_leads'" pageSize="12"
+                     columns="columns.lead" rows="table('recent_leads')" search="state.search" onOpen.bind="openLead"/>
+    </t>
+
+    <t t-name="crm_dashboard_landing.SectionOpportunities">
+        <div class="o_crm_pro_grid">
+            <CrmProChart title="'Opportunities by stage'" subtitle="'Open, created in period'" type="'bar'" testId="'opportunities_by_stage'"
+                         data="chart('opportunities_by_stage')" series="['count']" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Won vs lost'" type="'bar'" testId="'won_lost'"
+                         data="chart('won_lost')" chartAvailable="state.chartAvailable"/>
+        </div>
+        <div class="o_crm_pro_grid o_crm_pro_grid_tables">
+            <CrmProTable title="'Recent opportunities'" icon="'fa-handshake-o'" testId="'recent_opportunities'" currencyId="currencyId"
+                         columns="columns.opportunity" rows="table('recent_opportunities')" search="state.search" onOpen.bind="openLead"/>
+            <CrmProTable title="'Recent won opportunities'" icon="'fa-trophy'" testId="'recent_won'" currencyId="currencyId"
+                         columns="columns.won" rows="table('recent_won')" search="state.search" onOpen.bind="openLead"/>
+        </div>
+    </t>
+
+    <t t-name="crm_dashboard_landing.SectionPipeline">
+        <div class="o_crm_pro_grid">
+            <CrmProChart title="'Opportunities by stage'" subtitle="'Count'" type="'bar'" testId="'opportunities_by_stage'"
+                         data="chart('opportunities_by_stage')" series="['count']" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Expected revenue by stage'" type="'bar'" format="'currency'" testId="'revenue_by_stage'"
+                         currencyId="currencyId" data="chart('opportunities_by_stage')" series="['revenue']" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Won vs lost'" type="'bar'" stacked="true" testId="'won_lost'"
+                         data="chart('won_lost')" chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Revenue trend'" type="'line'" format="'currency'" testId="'revenue_trend'"
+                         currencyId="currencyId" data="chart('revenue_trend')" chartAvailable="state.chartAvailable"/>
+        </div>
+    </t>
+
+    <t t-name="crm_dashboard_landing.SectionActivities">
+        <t t-set="activityData" t-value="activityCounts"/>
+        <div class="o_crm_pro_kpis">
+            <div class="o_crm_pro_kpi o_crm_pro_kpi_static o_crm_pro_tone_danger" data-kpi="overdue">
+                <span class="o_crm_pro_kpi_icon"><i class="fa fa-exclamation-circle"/></span>
+                <span class="o_crm_pro_kpi_body"><span class="o_crm_pro_kpi_label">Overdue</span>
+                    <span class="o_crm_pro_kpi_value" t-esc="activityData[0]"/></span>
+            </div>
+            <div class="o_crm_pro_kpi o_crm_pro_kpi_static o_crm_pro_tone_warning" data-kpi="today">
+                <span class="o_crm_pro_kpi_icon"><i class="fa fa-clock-o"/></span>
+                <span class="o_crm_pro_kpi_body"><span class="o_crm_pro_kpi_label">Due today</span>
+                    <span class="o_crm_pro_kpi_value" t-esc="activityData[1]"/></span>
+            </div>
+            <div class="o_crm_pro_kpi o_crm_pro_kpi_static o_crm_pro_tone_success" data-kpi="planned">
+                <span class="o_crm_pro_kpi_icon"><i class="fa fa-calendar"/></span>
+                <span class="o_crm_pro_kpi_body"><span class="o_crm_pro_kpi_label">Planned</span>
+                    <span class="o_crm_pro_kpi_value" t-esc="activityData[2]"/></span>
+            </div>
+        </div>
+        <div class="o_crm_pro_grid">
+            <CrmProChart title="'Activity status'" type="'doughnut'" testId="'activity_status'"
+                         data="chart('activity_status')" chartAvailable="state.chartAvailable"/>
+        </div>
+        <CrmProTable title="'Upcoming activities'" icon="'fa-calendar-check-o'" testId="'upcoming_activities'" pageSize="12"
+                     columns="columns.activity" rows="table('upcoming_activities')" search="state.search" onOpen.bind="openLead"
+                     emptyText="'No upcoming activities.'"/>
+    </t>
+
+    <t t-name="crm_dashboard_landing.SectionPerformance">
+        <div class="o_crm_pro_grid">
+            <CrmProChart title="'Salesperson performance'" subtitle="'Won revenue and open pipeline'" type="'horizontalBar'" format="'currency'"
+                         testId="'salesperson_performance'" currencyId="currencyId" data="chart('salesperson_performance')"
+                         chartAvailable="state.chartAvailable"/>
+            <CrmProChart title="'Revenue trend'" type="'line'" format="'currency'" testId="'revenue_trend'"
+                         currencyId="currencyId" data="chart('revenue_trend')" chartAvailable="state.chartAvailable"/>
+        </div>
+        <CrmProTable title="'Top salespersons'" icon="'fa-star'" testId="'top_salespersons'" currencyId="currencyId" pageSize="10"
+                     columns="columns.performer" rows="table('top_salespersons')" search="state.search" onOpen.bind="openSalesperson"/>
+    </t>
+
+    <t t-name="crm_dashboard_landing.SectionTeams">
+        <div class="o_crm_pro_grid">
+            <CrmProChart title="'Sales team performance'" subtitle="'Won revenue and open pipeline'" type="'bar'" format="'currency'"
+                         testId="'team_performance'" currencyId="currencyId" data="chart('team_performance')"
+                         chartAvailable="state.chartAvailable"/>
+        </div>
+        <CrmProTable title="'Sales teams'" icon="'fa-users'" testId="'sales_teams'" currencyId="currencyId" pageSize="10"
+                     columns="columns.performer" rows="table('sales_teams')" search="state.search" onOpen.bind="openTeam"/>
+    </t>
+
+    <t t-name="crm_dashboard_landing.SectionReports">
+        <div class="o_crm_pro_reports">
+            <t t-foreach="reports" t-as="report" t-key="report.key">
+                <button type="button" class="o_crm_pro_report" t-att-data-report="report.key" t-on-click="() => this.openReport(report)">
+                    <span class="o_crm_pro_kpi_icon"><i t-attf-class="fa {{report.icon}}"/></span>
+                    <span class="o_crm_pro_kpi_body">
+                        <span class="o_crm_pro_report_title" t-esc="report.label"/>
+                        <span class="o_crm_pro_kpi_hint" t-esc="report.description"/>
+                    </span>
+                    <i class="fa fa-angle-right ms-auto"/>
+                </button>
+            </t>
+        </div>
+    </t>
+
+    <!-- ================================================================ chart card -->
+    <t t-name="crm_dashboard_landing.CrmProChart">
+        <section class="o_crm_pro_card o_crm_pro_chart" t-att-data-chart="props.testId">
+            <div class="o_crm_pro_card_head">
+                <h3 t-esc="props.title"/>
+                <small t-if="props.subtitle" t-esc="props.subtitle"/>
+            </div>
+            <div class="o_crm_pro_chart_body">
+                <div t-if="isEmpty" class="o_crm_pro_empty"><i class="fa fa-bar-chart"/> No data for this period.</div>
+                <div t-elif="!props.chartAvailable" class="o_crm_pro_empty"><i class="fa fa-exclamation-triangle"/> Chart library unavailable.</div>
+                <canvas t-else="" t-ref="canvas"/>
+            </div>
+        </section>
+    </t>
+
+    <!-- ================================================================ table -->
+    <t t-name="crm_dashboard_landing.CrmProTable">
+        <section class="o_crm_pro_card o_crm_pro_table" t-att-data-table="props.testId">
+            <div class="o_crm_pro_card_head">
+                <h3><i t-if="props.icon" t-attf-class="fa {{props.icon}} me-2"/><t t-esc="props.title"/></h3>
+                <small><t t-esc="filteredRows.length"/> records</small>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <t t-foreach="props.columns" t-as="col" t-key="col.key">
+                                <th t-att-class="{'text-end': col.type and col.type !== 'text' and col.type !== 'date' and col.type !== 'datetime'}"
+                                    t-att-aria-sort="state.sortKey === col.key ? (state.sortAsc ? 'ascending' : 'descending') : 'none'"
+                                    t-on-click="() => this.sortBy(col.key)" role="button">
+                                    <t t-esc="col.label"/>
+                                    <i t-if="state.sortKey === col.key" t-attf-class="fa fa-sort-{{state.sortAsc ? 'asc' : 'desc'}} ms-1"/>
+                                </th>
+                            </t>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-if="!pageRows.length"><td t-att-colspan="props.columns.length" class="o_crm_pro_empty" t-esc="props.emptyText"/></tr>
+                        <t t-foreach="pageRows" t-as="row" t-key="row[props.rowKey] or row_index">
+                            <tr t-att-class="{'o_crm_pro_clickable': props.onOpen}" t-on-click="() => props.onOpen and props.onOpen(row)">
+                                <t t-foreach="props.columns" t-as="col" t-key="col.key">
+                                    <td t-att-class="{'text-end': col.type and col.type !== 'text' and col.type !== 'date' and col.type !== 'datetime'}"
+                                        t-esc="cell(row, col)"/>
+                                </t>
+                            </tr>
+                        </t>
+                    </tbody>
+                </table>
+            </div>
+            <div t-if="pageCount > 1" class="o_crm_pro_pager">
+                <button type="button" class="btn btn-sm btn-light" t-att-disabled="state.page === 0" t-on-click="() => this.goTo(state.page - 1)" aria-label="Previous page">
+                    <i class="fa fa-angle-left"/>
+                </button>
+                <span><t t-esc="state.page + 1"/> / <t t-esc="pageCount"/></span>
+                <button type="button" class="btn btn-sm btn-light" t-att-disabled="state.page + 1 >= pageCount" t-on-click="() => this.goTo(state.page + 1)" aria-label="Next page">
+                    <i class="fa fa-angle-right"/>
+                </button>
+            </div>
+        </section>
+    </t>
+</templates>

@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="xammer_ai_profile_view_list" model="ir.ui.view">
+        <field name="name">xammer.ai.profile.list</field>
+        <field name="model">xammer.ai.profile</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="bot_display_name"/>
+                <field name="company_name"/>
+                <field name="response_style"/>
+                <field name="service_count" string="Services"/>
+                <field name="faq_count" string="FAQs"/>
+                <field name="company_id" groups="base.group_multi_company" optional="show"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="xammer_ai_profile_view_form" model="ir.ui.view">
+        <field name="name">xammer.ai.profile.form</field>
+        <field name="model">xammer.ai.profile</field>
+        <field name="arch" type="xml">
+            <form string="Xammer AI Knowledge">
+                <sheet>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_open_services" type="object" class="oe_stat_button" icon="fa-briefcase">
+                            <field name="service_count" widget="statinfo" string="Services"/>
+                        </button>
+                        <button name="action_open_faqs" type="object" class="oe_stat_button" icon="fa-question-circle">
+                            <field name="faq_count" widget="statinfo" string="FAQs"/>
+                        </button>
+                    </div>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Xammer Website"/></h1>
+                    </div>
+                    <group>
+                        <group string="Identity">
+                            <field name="bot_display_name"/>
+                            <field name="company_name"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="AI Response Settings">
+                            <field name="response_style"/>
+                            <field name="max_faq_context"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Company" name="company">
+                            <group>
+                                <field name="company_profile" placeholder="Who you are, what you do, for whom, where."/>
+                                <field name="business_info" placeholder="Opening hours, locations, processes, policies, contact channels..."/>
+                            </group>
+                        </page>
+                        <page string="Services" name="services">
+                            <field name="service_ids" context="{'default_profile_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="description"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="FAQs" name="faqs">
+                            <field name="faq_ids" context="{'default_profile_id': id}">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="question"/>
+                                    <field name="answer"/>
+                                    <field name="keywords" optional="show"/>
+                                    <field name="active" widget="boolean_toggle"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Instructions" name="instructions">
+                            <group>
+                                <field name="ai_instructions" placeholder="e.g. Always mention that consultations are free."/>
+                            </group>
+                            <div class="text-muted">
+                                Built-in rules always apply: answer only from this knowledge, never invent prices or
+                                facts, never ask for contact details, plain text only.
+                            </div>
+                        </page>
+                        <page string="Visitor Messages" name="messages">
+                            <group>
+                                <field name="unknown_answer_text"/>
+                                <field name="fallback_text"/>
+                                <field name="limit_text"/>
+                                <field name="daily_limit_text"/>
+                                <field name="contact_done_text"/>
+                            </group>
+                        </page>
+                        <page string="Contact Capture" name="contact">
+                            <group>
+                                <group string="Questions">
+                                    <field name="question_name"/>
+                                    <field name="question_email"/>
+                                    <field name="question_phone"/>
+                                    <field name="question_company"/>
+                                    <field name="question_service"/>
+                                </group>
+                                <group string="Validation Messages">
+                                    <field name="error_name"/>
+                                    <field name="error_email"/>
+                                    <field name="error_phone"/>
+                                    <field name="error_company"/>
+                                    <field name="error_service"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="xammer_ai_profile_view_search" model="ir.ui.view">
+        <field name="name">xammer.ai.profile.search</field>
+        <field name="model">xammer.ai.profile</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="xammer_ai_profile_action" model="ir.actions.act_window">
+        <field name="name">Xammer AI Knowledge</field>
+        <field name="res_model">xammer.ai.profile</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create the knowledge profile used by the AI chatbot</p>
+            <p>Company profile, services, FAQs and the texts visitors see.</p>
+        </field>
+    </record>
+
+    <!-- Services and FAQs (opened from the profile smart buttons) -->
+    <record id="xammer_ai_service_view_list" model="ir.ui.view">
+        <field name="name">xammer.ai.service.list</field>
+        <field name="model">xammer.ai.service</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="profile_id" column_invisible="context.get('default_profile_id')"/>
+                <field name="name"/>
+                <field name="description"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="xammer_ai_faq_view_list" model="ir.ui.view">
+        <field name="name">xammer.ai.faq.list</field>
+        <field name="model">xammer.ai.faq</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="profile_id" column_invisible="context.get('default_profile_id')"/>
+                <field name="question"/>
+                <field name="answer"/>
+                <field name="keywords"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="xammer_ai_faq_view_search" model="ir.ui.view">
+        <field name="name">xammer.ai.faq.search</field>
+        <field name="model">xammer.ai.faq</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="question"/>
+                <field name="answer"/>
+                <field name="keywords"/>
+                <filter name="archived" string="Archived" domain="[('active', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+</odoo>
