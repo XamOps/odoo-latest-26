@@ -93,6 +93,9 @@
 					</group>
 				</group>
 			</xpath>
+            <xpath expr="//group[@name='other_info']" position="attributes">
+				<attribute name="invisible">0</attribute>
+			</xpath>
             <xpath expr="//field[@name='category_id']" position="after">
                 <field name="status"/>
                 <field name="access_user_ids" widget="many2many_tags"/>
