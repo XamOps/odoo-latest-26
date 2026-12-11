@@ -1,0 +1,406 @@
+#!/usr/bin/env python3
+"""Convert the captured xammer.com DOM into Odoo addon files.
+
+Inputs
+  capture/pages.json, capture/extras.json   written by capture.mjs
+  <react>/src/**/*.css                       React stylesheets (ported as-is)
+  <react>/src/pages/Contact/ContactPage.jsx  answers of the contact FAQ
+                                             (not in the DOM while collapsed)
+
+Outputs (overwritten on every run, do not edit by hand)
+  theme_xammer/views/xm_chrome.xml                  header, footer, WhatsApp button, 404 body
+  theme_xammer/static/src/css/NN_*.css              ported stylesheets, bundle order
+  xammer_website_core/views/pages/*.xml             one QWeb template per route
+  xammer_website_core/data/pages.json               route -> template + SEO metadata
+
+Usage: python3 build.py [--react /path/to/Xammer.com]
+Needs lxml (the Odoo virtualenv has it).
+"""
+import argparse
+import json
+import re
+import shutil
+from collections import OrderedDict
+from pathlib import Path
+
+from lxml import etree
+
+HERE = Path(__file__).resolve().parent
+REPO = HERE.parent.parent
+THEME = REPO / 'theme_xammer'
+CORE = REPO / 'xammer_website_core'
+CAPTURE = HERE / 'capture'
+
+# Class names that collide with Bootstrap / Odoo frontend CSS (some Odoo rules
+# use !important). They are renamed in both the markup and the stylesheets.
+RENAMED_CLASSES = {
+    'badge': 'xm-badge',
+    'btn-primary': 'xm-btn-primary',
+    'btn-secondary': 'xm-btn-secondary',
+    'container': 'xm-container',
+    'divider': 'xm-divider',
+    'navbar': 'xm-navbar',
+}
+# State classes that React adds once an element scrolls into view. The capture
+# forces "in view", so they are stripped here and re-added by the theme JS.
+VISIBLE_STATE_CLASSES = {
+    'usp--visible', 'reveal--visible', 'sp-testimonials--visible',
+    'sp-benefits--visible', 'sp-process--visible', 'sp-solutions--visible',
+}
+# Attributes that only make sense inside the React runtime.
+DROP_ATTRIBUTES = {'data-discover', 'data-rh'}
+
+# Stylesheets in the order of the live CRA bundle (main.*.css). Components that
+# are not part of the live bundle (CertifiedBadges, ContactPopup,
+# FounderMessage) are not ported.
+CSS_ORDER = [
+    'components/layout/Navbar/Navbar.css',
+    'components/layout/Footer/Footer.css',
+    'components/home/HeroSection/HeroSection.css',
+    'components/home/StatsBar/StatsBar.css',
+    'components/home/USPSection/USPSection.css',
+    'components/home/WhatWeOffer/WhatWeOffer.css',
+    'components/home/PartnerLogos/PartnerLogos.css',
+    'components/home/EventsSection/EventsSection.css',
+    'components/home/CustomerExperience/CustomerExperience.css',
+    'components/home/ReviewsSection/ReviewsSection.css',
+    'components/common/CompanyMark.css',
+    'components/common/CaseStudyLogo.css',
+    'components/common/CaseStudyCard.css',
+    'components/home/CaseStudiesSection/CaseStudiesSection.css',
+    'components/home/WhyNumberOne/WhyNumberOne.css',
+    'components/services/ServiceHero.css',
+    'components/services/ServiceBenefits.css',
+    'components/services/ServiceSolutions.css',
+    'components/services/ServiceProcess.css',
+    'components/services/ServiceTestimonials.css',
+    'components/services/ServiceFAQ.css',
+    'components/services/ServiceCTA.css',
+    'pages/Blog/AWSCostOptimizationNoidaPage.css',
+    'pages/Blog/NoidaLandingPage.css',
+    'pages/Solutions/SolutionPage.css',
+    'components/common/PageHero.css',
+    'pages/About/AboutPage.css',
+    'pages/Contact/ContactPage.css',
+    'pages/Careers/CareersPage.css',
+    'pages/CaseStudies/CaseStudiesPage.css',
+    'pages/CaseStudies/CaseStudyDetail/CaseStudyDetailPage.css',
+    'pages/Events/EventsPage.css',
+    'pages/Blog/BlogPage.css',
+    'components/common/FAQAccordion.css',
+    'pages/Partners/PartnersPage.css',
+    'pages/Blog/ProblemBlogPage.css',
+    'pages/Legal/LegalPage.css',
+    'pages/Sitemap/SitemapPage.css',
+    'components/common/WhatsAppButton.css',
+    # global.css and the files it @imports come last, as in the bundle.
+    'styles/variables.css',
+    'styles/animations.css',
+    'styles/theme-light.css',
+    'styles/global.css',
+]
+
+# Route groups -> one XML file each.
+GROUPS = OrderedDict([
+    ('company', lambda p: p in {'/', '/about/', '/contact/', '/careers/', '/partners/', '/events/',
+                                '/privacy-policy/', '/terms/', '/sitemap/'}),
+    ('services', lambda p: p.startswith('/services/')),
+    ('products', lambda p: p.startswith('/products/')),
+    ('solutions', lambda p: p.startswith('/solutions/')),
+    ('case_studies', lambda p: p.startswith('/case-studies/')),
+    ('blog', lambda p: p.startswith('/blog/')),
+    ('locations', lambda p: True),
+])
+
+# Site-wide <meta> tags of public/index.html; rendered on every page by the
+# core layout, not stored per page.
+SITE_META_KEYS = {
+    'viewport', 'google-site-verification', 'theme-color', 'msapplication-TileColor',
+    'geo.region', 'geo.placename', 'geo.position', 'ICBM',
+}
+
+GENERATED_NOTE = ' Generated by tools/xammer_site_export/build.py from the live xammer.com DOM. Do not edit by hand. '
+
+
+def route_key(path):
+    if path == '/':
+        return 'home'
+    return re.sub(r'[^a-z0-9]+', '_', path.strip('/').lower()).strip('_')
+
+
+def rename_class_tokens(value):
+    out = []
+    for token in value.split():
+        if token in VISIBLE_STATE_CLASSES:
+            continue
+        out.append(RENAMED_CLASSES.get(token, token))
+    return ' '.join(out)
+
+
+def parse_fragment(html):
+    # The capture serialiser emits well-formed XHTML; SVG xmlns declarations are
+    # dropped so QWeb sees plain (non-namespaced) elements.
+    html = re.sub(r'\sxmlns(:\w+)?="[^"]*"', '', html)
+    return etree.fromstring('<root>%s</root>' % html)
+
+
+def clean_tree(root):
+    for el in root.iter():
+        if not isinstance(el.tag, str):
+            continue
+        for attr in list(el.attrib):
+            if attr in DROP_ATTRIBUTES:
+                del el.attrib[attr]
+        if 'class' in el.attrib:
+            cls = rename_class_tokens(el.attrib['class'])
+            if cls:
+                el.attrib['class'] = cls
+            else:
+                del el.attrib['class']
+    return root
+
+
+def unwrap_main(root):
+    """website.layout already provides <main>; keep the page's own wrapper as a div."""
+    children = list(root)
+    if len(children) == 1 and children[0].tag == 'main':
+        main = children[0]
+        if main.attrib:
+            main.tag = 'div'
+        else:
+            root.remove(main)
+            for child in list(main):
+                root.append(child)
+            if main.text and main.text.strip():
+                raise ValueError('text directly inside <main> is not supported')
+    return root
+
+
+def has_class(el, name):
+    return name in (el.get('class') or '').split()
+
+
+def serialize_children(root, sep='\n'):
+    parts = []
+    for child in root:
+        child.tail = None
+        parts.append(etree.tostring(child, encoding='unicode'))
+    return sep.join(parts)
+
+
+def contact_faq_answers(react):
+    src = (react / 'src/pages/Contact/ContactPage.jsx').read_text(encoding='utf-8')
+    block = src[src.index('const faqs = ['):]
+    block = block[:block.index('];')]
+    pairs = re.findall(r"\{\s*q:\s*'((?:[^'\\]|\\.)*)',\s*a:\s*'((?:[^'\\]|\\.)*)'\s*\}", block)
+    unescape = lambda s: s.replace("\\'", "'")
+    return [(unescape(q), unescape(a)) for q, a in pairs]
+
+
+def patch_contact(root, faqs):
+    items = [el for el in root.iter('div') if has_class(el, 'contact__faq-item')]
+    if len(items) != len(faqs):
+        raise ValueError('contact FAQ: %d items in DOM, %d in source' % (len(items), len(faqs)))
+    for item, (question, answer) in zip(items, faqs):
+        button = item.find('button')
+        if question not in ''.join(button.itertext()):
+            raise ValueError('contact FAQ order mismatch: %r' % question)
+        button.set('type', 'button')
+        button.set('aria-expanded', 'false')
+        p = etree.SubElement(item, 'p', {'class': 'contact__faq-a', 'hidden': 'hidden'})
+        p.text = answer
+    for form in root.iter('form'):
+        if has_class(form, 'contact__form'):
+            form.set('data-xm-visual-form', 'contact')
+            form.set('action', '#')
+            notice = etree.SubElement(form, 'p', {
+                'class': 'contact__privacy xm-form-notice', 'role': 'status', 'hidden': 'hidden'})
+            notice.text = ('Online enquiries are not connected yet. Please email '
+                           'operations@xammer.com or call +91 98713 38979.')
+
+
+def page_metadata(page):
+    last = OrderedDict()
+    for m in page['meta']:
+        key = m.get('name') or m.get('property')
+        if key in SITE_META_KEYS:
+            continue
+        kind = 'property' if m.get('property') else 'name'
+        last[key] = (kind, m['content'])  # first position, last value (react-helmet wins)
+    og = OrderedDict((k, v) for k, (kind, v) in last.items() if k.startswith('og:'))
+    twitter = OrderedDict((k, v) for k, (kind, v) in last.items() if k.startswith('twitter:'))
+    jsonld = []
+    for raw in page['jsonld']:
+        compact = json.dumps(json.loads(raw), ensure_ascii=False, separators=(',', ':'))
+        if compact not in jsonld:
+            jsonld.append(compact)
+    return {
+        'title': page['title'],
+        'description': last.get('description', (None, ''))[1],
+        'keywords': last.get('keywords', (None, ''))[1],
+        'robots': last.get('robots', (None, 'index, follow'))[1],
+        'author': last.get('author', (None, ''))[1],
+        'meta_title': last.get('title', (None, page['title']))[1],
+        'canonical': page['canonical'],
+        'opengraph': og,
+        'twitter': twitter,
+        'jsonld': jsonld,
+    }
+
+
+def site_metadata(page):
+    out = OrderedDict()
+    for m in page['meta']:
+        key = m.get('name') or m.get('property')
+        if key in SITE_META_KEYS and key != 'viewport':
+            out[key] = m['content']
+    return out
+
+
+def xml_file(body):
+    return '<?xml version="1.0" encoding="utf-8"?>\n<!--%s-->\n<odoo>\n%s\n</odoo>\n' % (GENERATED_NOTE, body)
+
+
+def build_pages(pages, faqs):
+    groups = OrderedDict((name, []) for name in GROUPS)
+    registry = OrderedDict()
+    for path, page in pages.items():
+        key = route_key(path)
+        root = unwrap_main(clean_tree(parse_fragment(page['main'])))
+        if path == '/contact/':
+            patch_contact(root, faqs)
+        group = next(name for name, match in GROUPS.items() if match(path))
+        template_id = 'page_%s' % key
+        groups[group].append(
+            '    <template id="%s" name="Xammer page %s">\n'
+            '        <t t-call="website.layout">\n'
+            '            <div id="wrap" class="xm-page xm-page--%s">\n%s\n            </div>\n'
+            '        </t>\n'
+            '    </template>' % (template_id, path, key.replace('_', '-'), serialize_children(root)))
+        registry[path] = {'template': 'xammer_website_core.%s' % template_id, **page_metadata(page)}
+    out_dir = CORE / 'views' / 'pages'
+    if out_dir.exists():
+        shutil.rmtree(out_dir)
+    out_dir.mkdir(parents=True)
+    files = []
+    for name, templates in groups.items():
+        if not templates:
+            continue
+        (out_dir / ('%s.xml' % name)).write_text(xml_file('\n\n'.join(templates)), encoding='utf-8')
+        files.append('views/pages/%s.xml' % name)
+    return registry, files
+
+
+# ---------------------------------------------------------------- header etc.
+
+def merge_theme_variants(dark_btn, light_btn):
+    """Keep both icon/label variants of a theme toggle; CSS shows the right one."""
+    dark = etree.Element('span', {'class': 'xm-when-dark'})
+    light = etree.Element('span', {'class': 'xm-when-light'})
+    for target, source in ((dark, dark_btn), (light, light_btn)):
+        target.text = source.text
+        for child in list(source):
+            target.append(child)
+    dark_btn.text = None
+    for child in list(dark_btn):
+        dark_btn.remove(child)
+    dark_btn.append(dark)
+    dark_btn.append(light)
+
+
+def build_header(dark_html, light_html):
+    dark = clean_tree(parse_fragment(dark_html))
+    light = clean_tree(parse_fragment(light_html))
+    dark_toggles = [el for el in dark.iter('button') if has_class(el, 'theme-toggle')]
+    light_toggles = [el for el in light.iter('button') if has_class(el, 'theme-toggle')]
+    assert len(dark_toggles) == len(light_toggles) == 2, 'expected desktop + mobile theme toggles'
+    for d, l in zip(dark_toggles, light_toggles):
+        merge_theme_variants(d, l)
+        d.set('type', 'button')
+    for el in dark.iter('button'):
+        if has_class(el, 'navbar__hamburger') or has_class(el, 'navbar__mobile-accord'):
+            el.set('type', 'button')
+    # Active state of the top-level links is computed server-side.
+    for el in dark.iter('a'):
+        if has_class(el, 'navbar__link'):
+            target = el.get('href').rstrip('/') or '/'
+            classes = [c for c in el.get('class').split() if c != 'navbar__link--active']
+            del el.attrib['class']
+            el.set('t-attf-class', "%s#{' navbar__link--active' if xm_nav_path == %r else ''}"
+                   % (' '.join(classes), target))
+    header = dark[0]
+    header.set('id', 'xm-header')
+    return etree.tostring(header, encoding='unicode')
+
+
+def build_footer(html):
+    root = clean_tree(parse_fragment(html))
+    footer = root[0]
+    for form in footer.iter('form'):
+        if has_class(form, 'footer__newsletter-form'):
+            form.set('data-xm-visual-form', 'newsletter')
+            form.set('action', '#')
+    text = etree.tostring(footer, encoding='unicode')
+    text, n = re.subn(r'© \d{4} Xammer', '© <t t-out="datetime.date.today().year"/> Xammer', text)
+    assert n == 1, 'copyright year not found in footer'
+    return text
+
+
+def build_chrome(pages, extras):
+    home = pages['/']
+    header = build_header(home['header'], extras['header_light'])
+    footer = build_footer(home['footer'])
+    after = serialize_children(clean_tree(parse_fragment(home['after'])))
+    not_found = clean_tree(parse_fragment(extras['not_found']))
+    not_found[0].tag = 'div'
+    not_found[0].set('class', 'xm-not-found')
+    body = (
+        '    <template id="xm_header" name="Xammer header">\n'
+        '        <t t-set="xm_nav_path" t-value="request.httprequest.path.rstrip(\'/\') or \'/\'"/>\n'
+        '        %s\n    </template>\n\n'
+        '    <template id="xm_footer" name="Xammer footer">\n        %s\n    </template>\n\n'
+        '    <template id="xm_whatsapp" name="Xammer WhatsApp button">\n        %s\n    </template>\n\n'
+        '    <template id="xm_not_found" name="Xammer 404 content">\n        %s\n    </template>'
+        % (header, footer, after, etree.tostring(not_found[0], encoding='unicode')))
+    (THEME / 'views' / 'xm_chrome.xml').write_text(xml_file(body), encoding='utf-8')
+
+
+# ---------------------------------------------------------------------- css
+
+def port_css(react):
+    out_dir = THEME / 'static' / 'src' / 'css'
+    for old in out_dir.glob('[0-9][0-9]_*.css'):
+        if old.name.startswith(('00_', '01_', '99_')):
+            continue  # hand-written theme files
+        old.unlink()
+    pattern = re.compile(r'\.(%s)(?![\w-])' % '|'.join(re.escape(c) for c in RENAMED_CLASSES))
+    for index, rel in enumerate(CSS_ORDER, start=10):
+        css = (react / 'src' / rel).read_text(encoding='utf-8')
+        css = re.sub(r"^\s*@import\s+(url\([^)]*\)|'[^']*'|\"[^\"]*\")[^;\n]*;\s*$", '', css, flags=re.M)
+        assert '@import' not in css, rel  # fonts are self-hosted, files are listed explicitly
+        css = pattern.sub(lambda m: '.' + RENAMED_CLASSES[m.group(1)], css)
+        name = '%02d_%s' % (index, Path(rel).stem.lower())
+        header = '/*%s Source: Xammer.com/src/%s */\n' % (GENERATED_NOTE.replace('live xammer.com DOM', 'React stylesheets'), rel)
+        (out_dir / ('%s.css' % name)).write_text(header + css, encoding='utf-8')
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--react', default=str(REPO.parent.parent / 'Xammer.com'),
+                        help='checkout of the React site (default: ../../Xammer.com next to the odoo folder)')
+    args = parser.parse_args()
+    react = Path(args.react)
+    pages = json.loads((CAPTURE / 'pages.json').read_text(encoding='utf-8'))
+    extras = json.loads((CAPTURE / 'extras.json').read_text(encoding='utf-8'))
+
+    registry, files = build_pages(pages, contact_faq_answers(react))
+    data = {'site_meta': site_metadata(pages['/']), 'pages': registry}
+    (CORE / 'data').mkdir(exist_ok=True)
+    (CORE / 'data' / 'pages.json').write_text(json.dumps(data, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
+    build_chrome(pages, extras)
+    port_css(react)
+    print('pages: %d, view files: %s' % (len(registry), ', '.join(files)))
+
+
+if __name__ == '__main__':
+    main()

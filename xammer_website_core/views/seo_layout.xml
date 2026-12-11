@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <!-- Per-page SEO of the Xammer pages (values from data/pages.json, set by
+         the controller as `xm_seo`). Other pages keep Odoo's behaviour. -->
+    <template id="seo_layout" inherit_id="website.layout" name="Xammer SEO metadata">
+        <xpath expr="//t[@t-set='website_meta']" position="after">
+            <t t-if="xm_seo" t-set="website_meta" t-value="xm_seo['website_meta']"/>
+        </xpath>
+        <xpath expr="//link[@rel='canonical']" position="replace">
+            <link rel="canonical" t-att-href="xm_seo['canonical'] if xm_seo else website._get_canonical_url()"/>
+        </xpath>
+        <xpath expr="//link[@rel='canonical']" position="after">
+            <t t-if="xm_seo">
+                <meta name="title" t-att-content="xm_seo['meta_title']"/>
+                <meta name="robots" t-att-content="xm_seo['robots']"/>
+                <meta t-if="xm_seo['author']" name="author" t-att-content="xm_seo['author']"/>
+                <t t-foreach="xm_site_meta" t-as="meta_name">
+                    <meta t-att-name="meta_name" t-att-content="xm_site_meta[meta_name]"/>
+                </t>
+                <t t-foreach="xm_seo['jsonld']" t-as="ld">
+                    <script type="application/ld+json" t-out="ld"/>
+                </t>
+            </t>
+        </xpath>
+    </template>
+
+</odoo>
