@@ -7,7 +7,7 @@ import { ChatHub } from "@mail/core/common/chat_hub";
 import { ChatWindow } from "@mail/core/common/chat_window";
 import { Composer } from "@mail/core/common/composer";
 import { Message } from "@mail/core/common/message";
-import { useRef } from "@odoo/owl";
+import { onMounted, useRef } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { patch } from "@web/core/utils/patch";
 import { session } from "@web/session";
@@ -30,13 +30,23 @@ export function getXammerAppearance() {
     return resolved.value;
 }
 
+/**
+ * Shadow hosts of the Live Chat widget. The website boot passes the host id as env.rootId; the external-site boot
+ * (and some Odoo editions) do not, so the widget roots created by boot_helpers.makeRoot are found by class too.
+ */
+function getLivechatHosts(env) {
+    const byId = env.rootId && document.getElementById(env.rootId);
+    return byId ? [byId] : [...document.querySelectorAll(".o-livechat-root")];
+}
+
 patch(ChatHub.prototype, {
     setup() {
         super.setup(...arguments);
-        // Both boot paths (website and external site) mount the chat hub in the shadow root of this element.
         const appearance = getXammerAppearance();
-        if (appearance && this.env.rootId) {
-            applyAppearance(document.getElementById(this.env.rootId), appearance);
+        if (appearance) {
+            const apply = () => getLivechatHosts(this.env).forEach((host) => applyAppearance(host, appearance));
+            apply(); // before the first paint when the host already exists
+            onMounted(apply); // external boot: the host is certain to exist once mounted
         }
     },
 });
