@@ -69,14 +69,52 @@ take over with native Live Chat handover.
 - **CRM**: filter *From Live Chat AI*; the lead's *Live Chat AI* tab shows the required service and the conversation.
 - Native Live Chat reports keep working (bot vs. agent handling, outcome, ratings).
 
+## Contact form
+
+During the *Contact Capture (Xammer)* step the chat shows a form (name, email, phone, company, service; services
+from the knowledge profile as a dropdown) under the current question. Visitors can fill in the form or answer the
+questions one by one; the form stays prefilled with what they already typed. The server validates the form with the
+same rules and error texts as the typed answers, stores the details, and posts them as the visitor's message, so the
+script continues exactly as after typed answers (lead creation, handover, AI).
+
+- Turn it off per step: chatbot step > *Show Contact Form*.
+- Routes: `/xammer_livechat_ai/contact/form` and `/contact/submit` (visitor's own conversation only), plus
+  `/xammer_livechat_ai/cors/...` variants with the guest token for sites that embed the widget (e.g. xammer.com).
+- Live chat conversations show messages in posting order (a step can post an AI reply, an intro and a question in
+  one request).
+
+## Chat widget appearance
+
+**Live Chat > Configuration > AI Chatbot Appearance** themes the native Live Chat widget (no separate widget).
+
+1. Open the *Xammer* theme (created at install, dark Xammer palette) or create one.
+2. Pick the channels in *Used by Channels* (or set *AI Chatbot Appearance* on the channel, Options tab).
+   A channel without a theme keeps the native Odoo look.
+3. Adjust the tabs: branding, launcher, header, messages, background, typography, input, forms, interactive
+   elements (quick replies, cards, validation), layout, effects. The preview on the right follows unsaved
+   changes (desktop / tablet / mobile; conversation / form / launcher).
+4. Save. Visitors get the new theme on their next page load.
+
+- **Theme mode**: *Dark* and *Light* apply the Xammer palettes; changing any colour switches to *Custom*.
+  *Re-apply Palette* restores the palette colours, *Reset to Default* restores the whole Xammer theme.
+- **Validation**: colours must be hex (`#1f2833`), sizes stay in safe ranges, texts cannot contain `<` or `>`, and
+  text/icon colour pairs must meet WCAG 2.1 contrast (4.5:1 text, 3:1 icons/buttons). The *Accessibility* tab
+  lists every ratio. Animations are skipped for visitors who ask to reduce motion.
+- **How it works**: the theme is sent with the channel options; the widget sets it as CSS variables on its shadow
+  host and `static/src/embed/appearance.scss` reads them. Images are served by
+  `/xammer_livechat_ai/appearance/<id>/<field>` (public, also for external sites).
+- **Limits**: the font must be loaded by the page that shows the chat (otherwise the next font of the stack is
+  used). A custom launcher position (left side or other offsets) fixes the launcher: visitors cannot drag it.
+  After a handover the header shows the operator instead of the chatbot name and logo.
+
 ## Access
 
-| Role | Knowledge | AI logs | Tokens / cost | Settings |
-|---|---|---|---|---|
-| Administrator (Settings) | edit | read, delete | yes | yes |
-| Live Chat Administrator | edit | read | no | no |
-| Live Chat User (operator) | read | no | no | no |
-| Website visitor | via the chatbot only | no | no | no |
+| Role | Knowledge | AI logs | Tokens / cost | Settings | Chat appearance |
+|---|---|---|---|---|---|
+| Administrator (Settings) | edit | read, delete | yes | yes | edit |
+| Live Chat Administrator | edit | read | no | no | edit |
+| Live Chat User (operator) | read | no | no | no | no |
+| Website visitor | via the chatbot only | no | no | no | sees the theme |
 
 ## Rollback
 

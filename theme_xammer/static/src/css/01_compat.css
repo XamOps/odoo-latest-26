@@ -1,0 +1,48 @@
+/* Neutralise the Bootstrap / Odoo "reboot" element rules that the React site
+   never had. React starts from `* { margin: 0; padding: 0 }` plus browser
+   defaults; Odoo's element selectors (h1, p, ul, label...) would otherwise win
+   over that universal reset. Class-level rules of the ported stylesheets still
+   override everything here (higher specificity). */
+body {
+  font-size: 1rem;
+  font-weight: 400;
+  text-align: start;
+}
+h1, h2, h3, h4, h5, h6 {
+  margin: 0;
+  font-family: inherit;
+  font-size: revert;
+  font-weight: revert;
+  line-height: inherit;
+  color: inherit;
+}
+p, ol, ul, dl, blockquote, figure {
+  margin: 0;
+}
+ol, ul {
+  padding: 0;
+}
+blockquote {
+  padding: 0;
+  border: 0;
+  font-style: normal;
+}
+small {
+  font-size: revert;
+}
+img, svg {
+  vertical-align: revert;
+}
+label {
+  display: revert;
+}
+input, button, select, optgroup, textarea {
+  font-size: revert;
+  line-height: revert;
+}
+textarea {
+  resize: revert;
+}
+section {
+  position: revert;
+}

@@ -62,6 +62,10 @@ class ChatbotScriptStep(models.Model):
         domain="[('chatbot_script_id', '=', chatbot_script_id), ('step_type', 'in', ('forward_operator', 'create_lead_and_forward'))]",
         help='Used when the visitor asks for a person after their details were captured. '
              'Defaults to the first forward step after this one.')
+    xammer_contact_form = fields.Boolean(
+        'Show Contact Form', default=True,
+        help='Show a form in the chat window (name, email, phone, company, service) next to the questions. '
+             'Visitors can fill in the form or answer the questions one by one.')
     xammer_next_step_id = fields.Many2one(
         'chatbot.script.step', 'Next Step After Capture', ondelete='set null',
         domain="[('chatbot_script_id', '=', chatbot_script_id)]",
@@ -336,6 +340,66 @@ class ChatbotScriptStep(models.Model):
                 question += '\n' + '\n'.join('%d. %s' % (i + 1, n) for i, n in enumerate(names))
         lines.append(question)
         return self._xammer_post_text(channel, '\n'.join(lines)) or posted
+
+    # ------------------------------------------------------------------
+    # Contact form (widget): same validation and storage as the typed answers
+    # ------------------------------------------------------------------
+    def _xammer_form_available(self, channel):
+        self.ensure_one()
+        return (
+            self.step_type == 'xammer_contact'
+            and self.xammer_contact_form
+            and channel.chatbot_current_step_id == self
+            and channel.xammer_contact_stage != 'done'
+            and not channel._xammer_human_present()
+        )
+
+    def _xammer_form_definition(self, channel):
+        """Fields of the contact form, prefilled with the details already given."""
+        self.ensure_one()
+        profile = self._xammer_profile()
+        values = channel.xammer_contact_values or {}
+        services = profile._active_service_names() if profile else []
+        labels = {
+            'name': self.env._('Full name'),
+            'email': self.env._('Email'),
+            'phone': self.env._('Phone'),
+            'company': self.env._('Company'),
+            'service': self.env._('Service'),
+        }
+        input_types = {'name': 'text', 'email': 'email', 'phone': 'tel', 'company': 'text', 'service': 'text'}
+        return [{
+            'name': name,
+            'label': labels[name],
+            'type': 'select' if name == 'service' and services else input_types[name],
+            'options': services if name == 'service' else [],
+            'value': values.get(name) or '',
+        } for name in FIELDS]
+
+    def _xammer_form_submit(self, channel, submitted):
+        """Validate every field like the typed answers. Store them when all are valid.
+
+        :return: dict of field -> error message (empty when stored)
+        """
+        self.ensure_one()
+        profile = self._xammer_profile()
+        names = profile._active_service_names() if profile else []
+        values = dict(channel.xammer_contact_values or {})
+        errors = {}
+        for name in FIELDS:
+            raw = submitted.get(name)
+            text = raw.strip()[:300] if isinstance(raw, str) else ''
+            clean, error = validate(name, text, names)
+            if error:
+                errors[name] = profile._error(name) if profile else error
+            else:
+                values[name] = clean
+        if errors:
+            return errors
+        channel.xammer_contact_values = values
+        # 'done' + no missing value: the next visitor message (the form summary) finishes the capture.
+        channel.xammer_contact_stage = 'done'
+        return {}
 
     # ------------------------------------------------------------------
     # CRM lead (crm_livechat hooks): map captured values, one lead per conversation

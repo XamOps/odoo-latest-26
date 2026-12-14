@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <!-- Default Xammer theme (dark palette). Assign it to channels from the theme or the channel form. -->
+    <record id="xammer_appearance_default" model="xammer.livechat.appearance">
+        <field name="name">Xammer</field>
+        <field name="logo" type="base64" file="xammer_livechat_ai/static/img/xammer_mark.png"/>
+        <field name="ai_avatar" type="base64" file="xammer_livechat_ai/static/img/xammer_mark.png"/>
+    </record>
+</odoo>

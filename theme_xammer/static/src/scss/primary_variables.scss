@@ -1,0 +1,11 @@
+// Fonts known to the website builder. No 'url' key: Inter is self-hosted
+// (static/src/css/00_fonts.css), so Odoo emits no Google Fonts @import.
+// 'Inter Tight' is Odoo's default headings font; it is mapped to Inter.
+$o-theme-font-configs: (
+    'Inter': (
+        'family': ('Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif),
+    ),
+    'Inter Tight': (
+        'family': ('Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif),
+    ),
+);

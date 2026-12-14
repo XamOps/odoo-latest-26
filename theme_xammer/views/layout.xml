@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+
+    <template id="layout" inherit_id="website.layout" name="Xammer layout">
+        <!-- Dark is the default theme (ThemeContext.jsx); the head script below
+             applies the stored choice before the first paint. -->
+        <xpath expr="//html" position="before">
+            <t t-set="nothing" t-value="html_data.update({'data-theme': 'dark'})"/>
+        </xpath>
+        <xpath expr="//head/meta[@charset]" position="after">
+            <script>try{var t=localStorage.getItem('xammer-theme');if(t){document.documentElement.setAttribute('data-theme',t);}}catch(e){}</script>
+            <link rel="preload" href="/theme_xammer/static/fonts/inter/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin=""/>
+        </xpath>
+        <!-- Fonts are self-hosted: no Google Fonts connection. -->
+        <xpath expr="//head/link[@href='https://fonts.gstatic.com/']" position="replace"/>
+        <xpath expr="//head/meta[last()]" position="after">
+            <meta t-if="xm_noindex" name="robots" content="noindex, nofollow"/>
+        </xpath>
+
+        <!-- Replace Odoo's header and footer by the Xammer ones. The native
+             elements stay in the arch (other modules extend them) but are not
+             rendered. -->
+        <xpath expr="//header[@id='top']" position="before">
+            <t t-set="no_header" t-value="True"/>
+        </xpath>
+        <xpath expr="//header[@id='top']" position="after">
+            <t t-call="theme_xammer.xm_header"/>
+        </xpath>
+        <xpath expr="//footer[@id='bottom']" position="before">
+            <t t-set="no_footer" t-value="True"/>
+        </xpath>
+        <xpath expr="//footer[@id='bottom']" position="after">
+            <t t-call="theme_xammer.xm_footer"/>
+            <t t-call="theme_xammer.xm_whatsapp"/>
+        </xpath>
+    </template>
+
+    <!-- 404: the React "Page Not Found" view inside the Xammer layout. -->
+    <template id="xm_404" inherit_id="http_routing.404" name="Xammer 404">
+        <xpath expr="//t[@t-call='web.frontend_layout']" position="before">
+            <t t-set="title">Page Not Found | Xammer</t>
+            <t t-set="website_meta_description">The page you're looking for doesn't exist.</t>
+            <t t-set="xm_noindex" t-value="True"/>
+        </xpath>
+        <xpath expr="//div[@id='wrap']/div[hasclass('oe_structure')]" position="replace">
+            <t t-call="theme_xammer.xm_not_found"/>
+        </xpath>
+    </template>
+
+</odoo>

@@ -12,3 +12,5 @@ access_xammer_ai_report_admin,xammer.ai.report admin,model_xammer_ai_report,base
 access_xammer_ai_profile_admin,xammer.ai.profile admin,model_xammer_ai_profile,base.group_system,1,1,1,1
 access_xammer_ai_service_admin,xammer.ai.service admin,model_xammer_ai_service,base.group_system,1,1,1,1
 access_xammer_ai_faq_admin,xammer.ai.faq admin,model_xammer_ai_faq,base.group_system,1,1,1,1
+access_xammer_livechat_appearance_manager,xammer.livechat.appearance manager,model_xammer_livechat_appearance,im_livechat.im_livechat_group_manager,1,1,1,1
+access_xammer_livechat_appearance_admin,xammer.livechat.appearance admin,model_xammer_livechat_appearance,base.group_system,1,1,1,1

@@ -1,0 +1,12 @@
+// Contact form, native look (a chat theme overrides these in appearance.scss).
+.o-xm-contact-form {
+    padding: 12px;
+    border: 1px solid $border-color;
+    border-radius: o-rounded-bubble();
+    background-color: $o-view-background-color;
+    max-width: 100%;
+}
+.o-xm-contact-form-hint {
+    font-size: 0.85em;
+    color: $text-muted;
+}

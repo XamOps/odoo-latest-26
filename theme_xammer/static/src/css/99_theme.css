@@ -1,0 +1,32 @@
+/* Odoo-specific additions of the Xammer theme (not part of the React CSS). */
+
+/* Theme toggle: both icon/label variants are rendered server-side, the one
+   matching html[data-theme] is shown. */
+.xm-when-dark,
+.xm-when-light {
+  display: contents;
+}
+html[data-theme="light"] .xm-when-dark,
+html:not([data-theme="light"]) .xm-when-light {
+  display: none;
+}
+
+/* Contact form: honest notice shown on submit while forms are visual only. */
+.xm-form-notice {
+  margin-top: 12px;
+  color: var(--text-secondary);
+}
+
+/* React 404 view (App.js NotFound), inline styles kept in the markup. */
+.xm-not-found a:hover {
+  text-decoration: underline;
+}
+
+/* Respect the reduced-motion preference for the scroll reveal utility. */
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

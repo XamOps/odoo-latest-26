@@ -13,6 +13,7 @@
                 <field name="xammer_contact_step_id" invisible="step_type != 'xammer_ai'" options="{'no_create': True}"/>
                 <field name="xammer_handover_step_id" invisible="step_type != 'xammer_ai'" options="{'no_create': True}"/>
                 <field name="xammer_next_step_id" invisible="step_type != 'xammer_contact'" options="{'no_create': True}"/>
+                <field name="xammer_contact_form" invisible="step_type != 'xammer_contact'"/>
             </field>
             <xpath expr="//sheet" position="before">
                 <div class="alert alert-info mb-0" role="alert" invisible="step_type != 'xammer_ai'">

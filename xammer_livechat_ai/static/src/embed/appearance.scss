@@ -1,0 +1,590 @@
+// AI Chatbot Appearance: theme of the native Live Chat widget.
+//
+// The widget lives in a shadow root; its host element receives the theme as CSS custom properties (--xm-*) and
+// data attributes (data-xm-*), see appearance/apply_appearance.js. Every rule is scoped to a themed host, so a
+// channel without a theme keeps the native look. Several native elements carry Bootstrap utilities
+// (bg-100, shadow, rounded-circle...) that use !important; the overrides below need it too.
+
+$xm-host: ':host([data-xm-appearance])';
+
+@mixin xm-typography($size: var(--xm-font-size)) {
+    font-family: var(--xm-font-family) !important;
+    font-size: $size !important;
+    font-weight: var(--xm-font-weight);
+    line-height: var(--xm-line-height);
+}
+
+@mixin xm-button-colors($bg, $text, $border, $hover-bg: $bg, $hover-text: $text, $hover-border: $border) {
+    --btn-bg: #{$bg};
+    --btn-color: #{$text};
+    --btn-border-color: #{$border};
+    --btn-hover-bg: #{$hover-bg};
+    --btn-hover-color: #{$hover-text};
+    --btn-hover-border-color: #{$hover-border};
+    --btn-active-bg: #{$hover-bg};
+    --btn-active-color: #{$hover-text};
+    --btn-active-border-color: #{$hover-border};
+    --btn-disabled-bg: #{$bg};
+    --btn-disabled-color: #{$text};
+    --btn-disabled-border-color: #{$border};
+}
+
+@mixin xm-focus-ring($color: var(--xm-focus)) {
+    outline: none !important;
+    border-color: $color !important;
+    box-shadow: 0 0 0 3px color-mix(in srgb, #{$color} 35%, transparent) !important;
+}
+
+#{$xm-host} {
+    // ------------------------------------------------------------------------------------------------ launcher
+    .o-livechat-LivechatButton {
+        width: var(--xm-launcher-size) !important;
+        height: var(--xm-launcher-size) !important;
+        padding: 0 !important;
+        border-radius: var(--xm-launcher-radius) !important;
+        background-image: var(--xm-launcher-bg-image) !important;
+        box-shadow: var(--xm-shadow) !important;
+        transition: transform var(--xm-transition) ease, box-shadow var(--xm-transition) ease,
+            filter var(--xm-transition) ease;
+
+        &:focus-visible {
+            outline: 3px solid var(--xm-focus);
+            outline-offset: 3px;
+        }
+    }
+    .o-xm-launcher-icon {
+        font-size: var(--xm-launcher-icon-size) !important;
+        color: var(--xm-launcher-icon-color);
+    }
+    .o-xm-launcher-img {
+        width: calc(var(--xm-launcher-size) * 0.62);
+        height: calc(var(--xm-launcher-size) * 0.62);
+        object-fit: contain;
+        border-radius: calc(var(--xm-launcher-radius) / 2);
+        pointer-events: none;
+    }
+    .o-livechat-LivechatButton-notification {
+        background-color: var(--xm-notification-bg) !important;
+        border: 1px solid color-mix(in srgb, var(--xm-notification-text) 15%, transparent);
+        border-radius: var(--xm-button-radius) !important;
+        box-shadow: var(--xm-shadow);
+        bottom: calc(var(--xm-launcher-size) * 0.75);
+        right: calc(var(--xm-launcher-size) + 10px);
+
+        p {
+            @include xm-typography;
+            color: var(--xm-notification-text) !important;
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------- positioning
+    // Only when the theme moves the launcher: the native draggable position is kept otherwise.
+    @at-root :host([data-xm-custom-pos="1"]) .o-mail-ChatHub-bubbles {
+        bottom: var(--xm-launcher-offset-y) !important;
+        top: auto !important;
+    }
+    @at-root :host([data-xm-custom-pos="1"][data-xm-launcher-pos="right"]) {
+        .o-mail-ChatHub-bubbles {
+            right: var(--xm-launcher-offset-x) !important;
+            left: auto !important;
+        }
+        .o-mail-ChatWindow:not(.o-mobile) {
+            right: calc(var(--xm-launcher-offset-x) + var(--xm-launcher-size) + 12px) !important;
+            left: auto !important;
+        }
+    }
+    @at-root :host([data-xm-launcher-pos="left"]) {
+        .o-mail-ChatHub-bubbles {
+            left: var(--xm-launcher-offset-x) !important;
+            right: auto !important;
+        }
+        .o-mail-ChatWindow:not(.o-mobile) {
+            left: calc(var(--xm-launcher-offset-x) + var(--xm-launcher-size) + 12px) !important;
+            right: auto !important;
+        }
+        .o-livechat-LivechatButton-notification {
+            right: auto;
+            left: calc(var(--xm-launcher-size) + 10px);
+            transform-origin: 0 100%;
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------- window
+    .o-mail-ChatWindow {
+        @include xm-typography;
+        color: var(--xm-ai-text);
+        background-color: color-mix(in srgb, var(--xm-chat-bg) calc(var(--xm-window-opacity) * 100%), transparent) !important;
+        border-color: var(--xm-input-border) !important;
+        box-shadow: var(--xm-shadow) !important;
+
+        &:not(.o-mobile) {
+            width: Min(var(--xm-window-width), calc(100vw - 24px)) !important;
+            height: Min(var(--xm-window-height), calc(100vh - 24px)) !important;
+            border-radius: var(--xm-window-radius) !important;
+        }
+    }
+    // Tablets: keep the window inside the screen next to the launcher.
+    @media (max-width: 991.98px) {
+        .o-mail-ChatWindow:not(.o-mobile) {
+            width: Min(var(--xm-window-width), calc(100vw - var(--xm-launcher-size) - 48px)) !important;
+            height: Min(var(--xm-window-height), calc(100vh - 32px)) !important;
+        }
+    }
+    @at-root :host([data-xm-mobile-full="0"]) .o-mail-ChatWindow.o-mobile {
+        top: auto !important;
+        left: 8px !important;
+        right: 8px !important;
+        bottom: 8px !important;
+        width: auto !important;
+        height: Min(var(--xm-window-height), calc(100dvh - 16px)) !important;
+        border: 1px solid var(--xm-input-border) !important;
+        border-radius: var(--xm-window-radius) !important;
+    }
+
+    // Background image under a veil of the background colour (the veil sets the image opacity).
+    @at-root :host([data-xm-bg-image="1"]) {
+        .o-mail-ChatWindow {
+            background-image:
+                linear-gradient(
+                    color-mix(in srgb, var(--xm-chat-bg) calc((1 - var(--xm-chat-bg-image-opacity)) * 100%), transparent),
+                    color-mix(in srgb, var(--xm-chat-bg) calc((1 - var(--xm-chat-bg-image-opacity)) * 100%), transparent)
+                ),
+                var(--xm-chat-bg-img) !important;
+            background-size: cover !important;
+            background-position: center !important;
+        }
+        .o-mail-ChatWindow > :not(.o-mail-ChatWindow-header) .bg-inherit,
+        .o-mail-ChatWindow > .bg-inherit:not(.o-mail-ChatWindow-header) {
+            background-color: transparent !important;
+        }
+    }
+
+    // --------------------------------------------------------------------------------------------- header
+    .o-mail-ChatWindow-header {
+        background-image: var(--xm-header-bg-image) !important;
+        color: var(--xm-header-text) !important;
+        border-bottom-color: color-mix(in srgb, var(--xm-header-text) 12%, transparent) !important;
+
+        .o-mail-ActionList button {
+            --btn-color: var(--xm-header-icon);
+            --btn-hover-color: var(--xm-header-icon);
+            --btn-active-color: var(--xm-header-icon);
+            --btn-bg: transparent;
+            --btn-hover-bg: color-mix(in srgb, var(--xm-header-icon) 14%, transparent);
+            --btn-active-bg: color-mix(in srgb, var(--xm-header-icon) 20%, transparent);
+            &:focus-visible {
+                outline: 2px solid var(--xm-header-icon);
+                outline-offset: 1px;
+            }
+        }
+        .o-mail-ChatWindow-threadAvatar img {
+            background-color: color-mix(in srgb, var(--xm-header-text) 10%, transparent);
+            object-fit: contain !important;
+        }
+    }
+    .o-xm-header-name {
+        font-family: var(--xm-font-family);
+        line-height: 1.2;
+    }
+    .o-xm-header-subtitle {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.78em;
+        line-height: 1.2;
+        opacity: 0.85;
+    }
+    .o-xm-status-dot {
+        flex-shrink: 0;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background-color: var(--xm-status-color);
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--xm-status-color) 30%, transparent);
+    }
+
+    // ------------------------------------------------------------------------------------------- messages
+    .o-mail-Thread {
+        padding-inline: var(--xm-thread-padding) !important;
+    }
+    .o-mail-Message:not(.o-squashed) {
+        margin-top: var(--xm-message-gap) !important;
+    }
+    // Strip shown instead of the composer while the chatbot works (native: bg-200 + text-muted, no class name)
+    .o-mail-ChatWindow .bg-200.fst-italic.text-muted {
+        background-color: var(--xm-input-bg) !important;
+        color: var(--xm-input-placeholder) !important;
+        border-top: 1px solid var(--xm-input-border);
+    }
+    // "N new messages / Mark as Read" banner
+    .o-mail-Thread-banner {
+        border-color: var(--xm-input-border) !important;
+        .alert {
+            --alert-bg: var(--xm-input-bg);
+            --alert-color: var(--xm-input-text);
+            --alert-border-color: var(--xm-input-border);
+            background-color: var(--xm-input-bg) !important;
+            color: var(--xm-input-text) !important;
+        }
+    }
+    .o-mail-DateSection,
+    .o-mail-Message-header,
+    .o-mail-Message-date,
+    .o-mail-Message-author {
+        color: var(--xm-label) !important;
+    }
+    .o-discuss-separator {
+        border-color: var(--xm-input-border);
+        opacity: 1;
+    }
+    .o-mail-Message-body {
+        @include xm-typography;
+    }
+
+    .o-mail-Message-bubble.o-blue,
+    .o-mail-Message-bubbleTail.o-blue {
+        --o-message-bubble-bg: var(--xm-ai-bg);
+        --o-message-bubble-border-color: var(--xm-ai-border);
+    }
+    .o-mail-Message-bubble.o-green,
+    .o-mail-Message-bubbleTail.o-green {
+        --o-message-bubble-bg: var(--xm-visitor-bg);
+        --o-message-bubble-border-color: var(--xm-visitor-border);
+    }
+    .o-mail-Message-bubble.o-blue ~ .o-mail-Message-body {
+        color: var(--xm-ai-text) !important;
+        a { color: inherit; text-decoration: underline; }
+    }
+    .o-mail-Message-bubble.o-green ~ .o-mail-Message-body {
+        color: var(--xm-visitor-text) !important;
+        a { color: inherit; text-decoration: underline; }
+    }
+
+    // Corner radius: the first message of a group keeps a small corner on the tail side.
+    @each $kind, $radius in (blue: var(--xm-ai-radius), green: var(--xm-visitor-radius)) {
+        .o-mail-Message-textContent:has(.o-mail-Message-bubble.o-#{$kind}) {
+            .o-rounded-bubble {
+                border-radius: $radius !important;
+            }
+            .o-rounded-end-bubble.o-rounded-bottom-bubble {
+                border-radius: $radius !important;
+                border-start-start-radius: 4px !important;
+            }
+        }
+    }
+    @at-root :host([data-xm-tail="0"]) {
+        .o-mail-Message-bubbleTail {
+            display: none !important;
+        }
+        .o-mail-Message-textContent .o-rounded-end-bubble.o-rounded-bottom-bubble {
+            border-start-start-radius: inherit !important;
+        }
+    }
+    @at-root :host([data-xm-tail="0"]) .o-mail-Message-textContent:has(.o-mail-Message-bubble.o-blue) .o-rounded-end-bubble.o-rounded-bottom-bubble {
+        border-start-start-radius: var(--xm-ai-radius) !important;
+    }
+    @at-root :host([data-xm-tail="0"]) .o-mail-Message-textContent:has(.o-mail-Message-bubble.o-green) .o-rounded-end-bubble.o-rounded-bottom-bubble {
+        border-start-start-radius: var(--xm-visitor-radius) !important;
+    }
+
+    // Visitor messages on the right.
+    @at-root :host([data-xm-visitor-align="right"]) .o-mail-Message:has(.o-mail-Message-bubble.o-green) {
+        .o-mail-Message-core {
+            flex-direction: row-reverse;
+        }
+        .o-mail-Message-header,
+        .o-mail-Message-contentContainer,
+        .o-mail-Message-textContent {
+            justify-content: flex-end;
+        }
+        .o-mail-Message-content {
+            margin-inline-start: auto;
+        }
+        .o-mail-Message-bubbleTail {
+            left: auto !important;
+            right: -4px;
+            transform: scaleX(-1);
+        }
+        .o-rounded-end-bubble.o-rounded-bottom-bubble {
+            border-start-start-radius: var(--xm-visitor-radius) !important;
+            border-start-end-radius: 4px !important;
+        }
+        .o-mail-Message-actions {
+            order: -1;
+        }
+    }
+    @at-root :host([data-xm-visitor-align="right"][data-xm-tail="0"]) .o-mail-Message:has(.o-mail-Message-bubble.o-green) .o-rounded-end-bubble.o-rounded-bottom-bubble {
+        border-start-end-radius: var(--xm-visitor-radius) !important;
+    }
+
+    @at-root :host([data-xm-avatars="0"]) {
+        .o-mail-Message-sidebar,
+        .o-mail-ChatWindow-threadAvatar:not(:has(img)) {
+            display: none !important;
+        }
+    }
+
+    // ------------------------------------------------------------------------------- quick replies / cards
+    .o-mail-Message li.list-unstyled > .btn {
+        @include xm-typography;
+        @include xm-button-colors(var(--xm-reply-bg), var(--xm-reply-text), var(--xm-reply-border),
+            var(--xm-reply-hover-bg), var(--xm-reply-hover-text), var(--xm-reply-hover-bg));
+        border-radius: var(--xm-reply-radius) !important;
+        transition: background-color var(--xm-transition) ease, color var(--xm-transition) ease,
+            border-color var(--xm-transition) ease, transform var(--xm-transition) ease;
+        white-space: normal;
+
+        &:focus-visible {
+            @include xm-focus-ring;
+        }
+    }
+    @at-root :host([data-xm-answers="chips"]) .o-mail-Message ul:has(> li.list-unstyled > .btn) {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px !important;
+
+        > li > .btn {
+            width: auto !important;
+            margin-top: 0 !important;
+            padding: 6px 14px !important;
+        }
+    }
+    @at-root :host([data-xm-answers="cards"]) .o-mail-Message ul:has(> li.list-unstyled > .btn) {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 8px !important;
+
+        > li > .btn {
+            @include xm-button-colors(var(--xm-card-bg), var(--xm-card-text), var(--xm-card-border),
+                var(--xm-card-bg), var(--xm-card-text), var(--xm-card-selected));
+            height: 100%;
+            min-height: 56px;
+            margin-top: 0 !important;
+            padding: 12px !important;
+            text-align: start;
+            border-radius: var(--xm-card-radius) !important;
+
+            &:hover,
+            &:focus-visible {
+                box-shadow: 0 0 0 1px var(--xm-card-selected) !important;
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------- input
+    .o-mail-Composer-inputContainer {
+        background-color: var(--xm-input-bg) !important;
+        border-color: var(--xm-input-border) !important;
+        border-radius: var(--xm-input-radius) !important;
+        transition: border-color var(--xm-transition) ease, box-shadow var(--xm-transition) ease;
+
+        &:focus-within {
+            @include xm-focus-ring;
+        }
+    }
+    .o-mail-Composer-bg,
+    .o-mail-Composer-actions {
+        background-color: var(--xm-input-bg) !important;
+        border-radius: var(--xm-input-radius) !important;
+    }
+    .o-mail-Composer-input,
+    .o-mail-Composer-fake {
+        @include xm-typography;
+        color: var(--xm-input-text) !important;
+        background-color: transparent !important;
+
+        &::placeholder {
+            color: var(--xm-input-placeholder) !important;
+            opacity: 1;
+        }
+    }
+    .o-mail-Composer .o-mail-ActionList button,
+    .o-mail-Composer-actions .btn {
+        --btn-color: var(--xm-input-placeholder);
+        --btn-hover-color: var(--xm-input-text);
+    }
+    .o-mail-Composer-send {
+        --btn-color: var(--xm-send-icon);
+        --btn-hover-color: var(--xm-send-icon);
+        --btn-active-color: var(--xm-send-icon);
+        --btn-disabled-color: var(--xm-send-icon);
+        width: 32px;
+        height: 32px;
+        margin: 1px;
+        display: inline-flex !important;
+        align-items: center;
+        justify-content: center;
+        background-color: var(--xm-send-bg) !important;
+        color: var(--xm-send-icon) !important;
+        border-radius: calc(var(--xm-input-radius) * 0.85) !important;
+        transition: transform var(--xm-transition) ease, filter var(--xm-transition) ease;
+
+        &:focus-visible {
+            @include xm-focus-ring;
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------- forms
+    // Fields shown inside the window: feedback panel, transcript email, guest name, dropdowns.
+    .o-mail-ChatWindow :is(input:not([type="checkbox"], [type="radio"], [type="file"]), textarea, select, .form-control, .form-select):not(.o-mail-Composer-input, .o-mail-Composer-fake) {
+        @include xm-typography;
+        background-color: var(--xm-field-bg) !important;
+        color: var(--xm-field-text) !important;
+        border: 1px solid var(--xm-field-border) !important;
+        border-radius: var(--xm-field-radius) !important;
+        transition: border-color var(--xm-transition) ease, box-shadow var(--xm-transition) ease;
+
+        &::placeholder {
+            color: var(--xm-input-placeholder) !important;
+            opacity: 1;
+        }
+        &:focus,
+        &:focus-visible {
+            @include xm-focus-ring;
+        }
+        &.is-invalid,
+        &:user-invalid {
+            border-color: var(--xm-error) !important;
+        }
+    }
+    // Feedback panel (rating, comment, transcript): native root has the bg-view utility.
+    .o-mail-ChatWindow .bg-view {
+        background-color: transparent !important;
+        color: var(--xm-ai-text);
+    }
+    .o-mail-ChatWindow :is(label, .form-label, .bg-view p) {
+        color: var(--xm-label) !important;
+    }
+    .o-mail-ChatWindow :is(.btn-primary, button[type="submit"]):not(.o-mail-Composer-send) {
+        @include xm-typography;
+        @include xm-button-colors(var(--xm-submit-bg), var(--xm-submit-text), var(--xm-submit-bg));
+        border-radius: var(--xm-button-radius) !important;
+        transition: transform var(--xm-transition) ease, filter var(--xm-transition) ease;
+
+        &:hover {
+            filter: brightness(1.06);
+        }
+        &:focus-visible {
+            @include xm-focus-ring;
+        }
+    }
+    .o-mail-ChatWindow :is(.btn-secondary, .btn-light, .btn-outline-secondary, .btn-outline-primary):not(.o-mail-ActionList-button, li.list-unstyled > .btn) {
+        @include xm-button-colors(var(--xm-button-bg), var(--xm-button-text), var(--xm-button-border),
+            color-mix(in srgb, var(--xm-button-bg) 88%, var(--xm-button-text)), var(--xm-button-text), var(--xm-button-border));
+        border-radius: var(--xm-button-radius) !important;
+
+        &:focus-visible {
+            @include xm-focus-ring;
+        }
+    }
+    .o-mail-ChatWindow .btn-link {
+        --btn-color: var(--xm-reply-text);
+        --btn-hover-color: var(--xm-reply-text);
+    }
+    .o-mail-ChatWindow :is(.text-danger, .invalid-feedback, .o-xm-error) {
+        color: var(--xm-error) !important;
+    }
+    .o-mail-ChatWindow :is(.text-success, .valid-feedback) {
+        color: var(--xm-success) !important;
+    }
+    // Contact form under the contact capture question (the generic field rules above style the inputs).
+    .o-xm-contact-form {
+        padding: 12px;
+        background-color: var(--xm-ai-bg);
+        border: 1px solid var(--xm-ai-border);
+        border-radius: var(--xm-ai-radius);
+        max-width: 100%;
+    }
+    .o-xm-contact-form-hint {
+        font-size: 0.85em;
+        color: var(--xm-label) !important;
+        opacity: 0.85;
+    }
+    // Menus open in the overlay container of the shadow root.
+    .o-dropdown--menu,
+    .dropdown-menu {
+        --dropdown-bg: var(--xm-field-bg);
+        --dropdown-color: var(--xm-field-text);
+        --dropdown-link-color: var(--xm-field-text);
+        --dropdown-link-hover-color: var(--xm-field-text);
+        --dropdown-link-hover-bg: color-mix(in srgb, var(--xm-focus) 16%, transparent);
+        --dropdown-link-active-bg: color-mix(in srgb, var(--xm-focus) 24%, transparent);
+        --dropdown-border-color: var(--xm-field-border);
+        font-family: var(--xm-font-family);
+        border-radius: var(--xm-field-radius);
+    }
+
+    // -------------------------------------------------------------------------------------------- effects
+    @at-root :host([data-xm-hover="none"]) .o-livechat-LivechatButton:hover {
+        filter: none;
+    }
+    @at-root :host([data-xm-hover="lift"]) {
+        .o-livechat-LivechatButton:hover {
+            filter: none;
+            transform: translateY(-3px);
+        }
+        .o-mail-Message li.list-unstyled > .btn:hover,
+        .o-mail-Composer-send:hover {
+            transform: translateY(-1px);
+        }
+    }
+    @at-root :host([data-xm-hover="glow"]) {
+        .o-livechat-LivechatButton:hover {
+            filter: none;
+            box-shadow: 0 0 0 6px color-mix(in srgb, var(--xm-launcher-bg) 28%, transparent), var(--xm-shadow) !important;
+        }
+        .o-mail-Message li.list-unstyled > .btn:hover {
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--xm-reply-border) 30%, transparent) !important;
+        }
+    }
+    @at-root :host([data-xm-hover="darken"]) {
+        .o-mail-Message li.list-unstyled > .btn:hover,
+        .o-mail-Composer-send:hover {
+            filter: brightness(90%);
+        }
+    }
+
+    @at-root :host([data-xm-open="fade"]) .o-mail-ChatWindow {
+        animation: xm-fade-in var(--xm-transition) ease-out both;
+    }
+    @at-root :host([data-xm-open="slide_up"]) .o-mail-ChatWindow {
+        animation: xm-slide-up var(--xm-transition) ease-out both;
+    }
+    @at-root :host([data-xm-open="scale"]) .o-mail-ChatWindow {
+        animation: xm-zoom-in var(--xm-transition) ease-out both;
+    }
+    @at-root :host([data-xm-close="fade"]) .o-mail-ChatWindow.o-xm-closing {
+        animation: xm-fade-out var(--xm-transition) ease-in forwards;
+    }
+    @at-root :host([data-xm-close="slide_down"]) .o-mail-ChatWindow.o-xm-closing {
+        animation: xm-slide-down var(--xm-transition) ease-in forwards;
+    }
+    @at-root :host([data-xm-close="scale"]) .o-mail-ChatWindow.o-xm-closing {
+        animation: xm-zoom-out var(--xm-transition) ease-in forwards;
+    }
+    .o-mail-ChatWindow.o-xm-closing {
+        pointer-events: none;
+    }
+    .o-mail-ChatWindow:not(.o-mobile) {
+        transform-origin: bottom right;
+    }
+    @at-root :host([data-xm-launcher-pos="left"]) .o-mail-ChatWindow:not(.o-mobile) {
+        transform-origin: bottom left;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #{$xm-host} * {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+@keyframes xm-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes xm-fade-out { from { opacity: 1; } to { opacity: 0; } }
+@keyframes xm-slide-up { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+@keyframes xm-slide-down { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(24px); } }
+@keyframes xm-zoom-in { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: none; } }
+@keyframes xm-zoom-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.9); } }
