@@ -489,6 +489,19 @@ $xm-host: ':host([data-xm-appearance])';
     .o-mail-ChatWindow :is(.text-success, .valid-feedback) {
         color: var(--xm-success) !important;
     }
+    // Contact form under the contact capture question (the generic field rules above style the inputs).
+    .o-xm-contact-form {
+        padding: 12px;
+        background-color: var(--xm-ai-bg);
+        border: 1px solid var(--xm-ai-border);
+        border-radius: var(--xm-ai-radius);
+        max-width: 100%;
+    }
+    .o-xm-contact-form-hint {
+        font-size: 0.85em;
+        color: var(--xm-label) !important;
+        opacity: 0.85;
+    }
     // Menus open in the overlay container of the shadow root.
     .o-dropdown--menu,
     .dropdown-menu {

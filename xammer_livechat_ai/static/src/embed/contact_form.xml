@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <t t-name="xammer_livechat_ai.ContactForm">
+        <form t-if="state.loaded and state.enabled" t-ref="form" class="o-xm-contact-form mt-2" novalidate="novalidate"
+              t-on-submit="onSubmit" aria-label="Your contact details">
+            <p class="o-xm-contact-form-hint mb-2">Fill in the form, or answer the questions one by one.</p>
+            <div t-foreach="state.fields" t-as="field" t-key="field.name" class="o-xm-contact-field mb-2">
+                <label class="form-label mb-1" t-att-for="fieldId(field)" t-esc="field.label"/>
+                <select t-if="field.type === 'select'" class="form-select form-select-sm" t-att-id="fieldId(field)"
+                        t-att-name="field.name" required="required"
+                        t-att-class="{ 'is-invalid': state.errors[field.name] }"
+                        t-att-aria-invalid="state.errors[field.name] ? 'true' : 'false'"
+                        t-att-aria-describedby="state.errors[field.name] ? fieldId(field) + '-error' : undefined"
+                        t-on-change="(ev) => this.onInput(field, ev)">
+                    <option value="" t-att-selected="!state.values[field.name]">Select a service…</option>
+                    <option t-foreach="field.options" t-as="option" t-key="option" t-att-value="option"
+                            t-att-selected="state.values[field.name] === option" t-esc="option"/>
+                </select>
+                <input t-else="" class="form-control form-control-sm" t-att-id="fieldId(field)"
+                       t-att-name="field.name" t-att-type="field.type" required="required"
+                       t-att-autocomplete="autocomplete(field)" t-att-placeholder="placeholder(field)"
+                       t-att-value="state.values[field.name]"
+                       t-att-class="{ 'is-invalid': state.errors[field.name] }"
+                       t-att-aria-invalid="state.errors[field.name] ? 'true' : 'false'"
+                       t-att-aria-describedby="state.errors[field.name] ? fieldId(field) + '-error' : undefined"
+                       t-on-input="(ev) => this.onInput(field, ev)"/>
+                <div t-if="state.errors[field.name]" class="invalid-feedback d-block" t-att-id="fieldId(field) + '-error'"
+                     role="alert" t-esc="state.errors[field.name]"/>
+            </div>
+            <div t-if="state.generalError" class="invalid-feedback d-block mb-2" role="alert" t-esc="state.generalError"/>
+            <button type="submit" class="btn btn-primary btn-sm w-100 mt-1" t-att-disabled="state.submitting">
+                <t t-if="state.submitting">Sending…</t>
+                <t t-else="">Send my details</t>
+            </button>
+        </form>
+    </t>
+
+    <!-- Under the current contact capture question only. -->
+    <t t-inherit="mail.Message" t-inherit-mode="extension">
+        <xpath expr="//*[hasclass('o-mail-Message-textContent')]" position="after">
+            <XammerContactForm t-if="xmShowContactForm" thread="props.message.thread" message="props.message"
+                               t-key="'xm-cf-' + props.message.id"/>
+        </xpath>
+    </t>
+</templates>

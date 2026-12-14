@@ -69,6 +69,20 @@ take over with native Live Chat handover.
 - **CRM**: filter *From Live Chat AI*; the lead's *Live Chat AI* tab shows the required service and the conversation.
 - Native Live Chat reports keep working (bot vs. agent handling, outcome, ratings).
 
+## Contact form
+
+During the *Contact Capture (Xammer)* step the chat shows a form (name, email, phone, company, service; services
+from the knowledge profile as a dropdown) under the current question. Visitors can fill in the form or answer the
+questions one by one; the form stays prefilled with what they already typed. The server validates the form with the
+same rules and error texts as the typed answers, stores the details, and posts them as the visitor's message, so the
+script continues exactly as after typed answers (lead creation, handover, AI).
+
+- Turn it off per step: chatbot step > *Show Contact Form*.
+- Routes: `/xammer_livechat_ai/contact/form` and `/contact/submit` (visitor's own conversation only), plus
+  `/xammer_livechat_ai/cors/...` variants with the guest token for sites that embed the widget (e.g. xammer.com).
+- Live chat conversations show messages in posting order (a step can post an AI reply, an intro and a question in
+  one request).
+
 ## Chat widget appearance
 
 **Live Chat > Configuration > AI Chatbot Appearance** themes the native Live Chat widget (no separate widget).
