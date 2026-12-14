@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Xammer AI Live Chat',
-    'version': '19.0.1.0.0',
+    'version': '19.0.1.1.0',
     'category': 'Website/Live Chat',
     'summary': 'AI answers (Google Gemini) inside the native Live Chat chatbot, with contact capture, CRM leads and limits',
     'description': """
@@ -16,6 +16,8 @@ scripts of Odoo Community.
 * One CRM lead per conversation, native lead assignment and operator handover
 * Per-conversation AI message cap and daily conversation cap per visitor
 * AI turn log with token usage and estimated cost
+* AI Chatbot Appearance: full theme of the native widget (colours, fonts, sizes, layout, animations) with a
+  live preview, dark/light/custom modes, validation and colour-contrast checks
 """,
     'author': 'Pixelwave Infotech',
     'website': 'https://pixelwaveinfotech.com',
@@ -27,21 +29,26 @@ scripts of Odoo Community.
         'security/security.xml',
         'security/ir.model.access.csv',
         'data/xammer_ai_data.xml',
+        'data/xammer_appearance_data.xml',
         'views/xammer_ai_profile_views.xml',
         'views/xammer_ai_turn_views.xml',
         'views/xammer_ai_report_views.xml',
         'views/chatbot_script_step_views.xml',
         'views/crm_lead_views.xml',
         'views/res_config_settings_views.xml',
+        'views/xammer_livechat_appearance_views.xml',
         'views/menus.xml',
     ],
     'assets': {
         'im_livechat.assets_embed_core': [
+            'xammer_livechat_ai/static/src/appearance/**/*',
             'xammer_livechat_ai/static/src/core/**/*',
             'xammer_livechat_ai/static/src/embed/**/*',
         ],
         'web.assets_backend': [
+            'xammer_livechat_ai/static/src/appearance/**/*',
             'xammer_livechat_ai/static/src/core/**/*',
+            'xammer_livechat_ai/static/src/backend/**/*',
         ],
     },
     'installable': True,

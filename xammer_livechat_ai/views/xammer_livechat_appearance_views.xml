@@ -1,0 +1,297 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="xammer_livechat_appearance_view_list" model="ir.ui.view">
+        <field name="name">xammer.livechat.appearance.list</field>
+        <field name="model">xammer.livechat.appearance</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="theme_mode"/>
+                <field name="assigned_channel_ids" widget="many2many_tags"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="xammer_livechat_appearance_view_form" model="ir.ui.view">
+        <field name="name">xammer.livechat.appearance.form</field>
+        <field name="model">xammer.livechat.appearance</field>
+        <field name="arch" type="xml">
+            <form string="AI Chatbot Appearance" class="o_xm_appearance_form">
+                <header>
+                    <button name="action_apply_preset" type="object" string="Re-apply Palette" class="btn-secondary"
+                            invisible="theme_mode == 'custom'"
+                            help="Restore the colours of the selected Dark or Light palette."/>
+                    <button name="action_reset_to_default" type="object" string="Reset to Default" class="btn-secondary"
+                            confirm="Restore the Xammer default theme? All colours, sizes, texts and images of this theme are replaced."/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+                    <field name="custom_position" invisible="1"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Xammer"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="theme_mode" widget="radio" options="{'horizontal': true}"/>
+                        </group>
+                        <group>
+                            <field name="assigned_channel_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                        </group>
+                    </group>
+                    <div class="row o_xm_appearance_layout">
+                        <div class="col-xl-7">
+                            <notebook>
+                                <page string="Branding" name="branding">
+                                    <group>
+                                        <group>
+                                            <field name="bot_name"/>
+                                            <field name="subtitle"/>
+                                            <field name="welcome_text"/>
+                                        </group>
+                                        <group>
+                                            <field name="logo" widget="image" options="{'size': [96, 96]}"/>
+                                        </group>
+                                    </group>
+                                </page>
+                                <page string="Launcher" name="launcher">
+                                    <group>
+                                        <group string="Button">
+                                            <field name="launcher_bg_color" widget="color"/>
+                                            <field name="launcher_bg_color2" widget="color"/>
+                                            <field name="launcher_icon_color" widget="color"/>
+                                            <field name="launcher_icon"/>
+                                            <field name="launcher_icon_image" widget="image" options="{'size': [64, 64]}"
+                                                   invisible="launcher_icon != 'custom_image'"
+                                                   required="launcher_icon == 'custom_image'"/>
+                                            <field name="launcher_shape" widget="radio" options="{'horizontal': true}"/>
+                                            <field name="launcher_size"/>
+                                            <field name="launcher_icon_size"/>
+                                        </group>
+                                        <group string="Position and Notification">
+                                            <field name="launcher_position" widget="radio" options="{'horizontal': true}"/>
+                                            <field name="launcher_offset_x"/>
+                                            <field name="launcher_offset_y"/>
+                                            <div colspan="2" class="text-muted small" invisible="not custom_position">
+                                                A custom position fixes the launcher in place: visitors can no longer drag it.
+                                            </div>
+                                            <field name="notification_mode"/>
+                                            <field name="notification_bg_color" widget="color" invisible="notification_mode == 'never'"/>
+                                            <field name="notification_text_color" widget="color" invisible="notification_mode == 'never'"/>
+                                        </group>
+                                    </group>
+                                </page>
+                                <page string="Header" name="header">
+                                    <group>
+                                        <group>
+                                            <field name="header_bg_color" widget="color"/>
+                                            <field name="header_bg_color2" widget="color"/>
+                                            <field name="header_text_color" widget="color"/>
+                                            <field name="header_icon_color" widget="color"/>
+                                            <field name="header_show_logo"/>
+                                        </group>
+                                        <group>
+                                            <field name="show_status"/>
+                                            <field name="status_text" invisible="not show_status"/>
+                                            <field name="status_color" widget="color" invisible="not show_status"/>
+                                        </group>
+                                    </group>
+                                </page>
+                                <page string="Messages" name="messages">
+                                    <group>
+                                        <group string="AI Messages">
+                                            <field name="ai_bubble_bg_color" widget="color"/>
+                                            <field name="ai_bubble_text_color" widget="color"/>
+                                            <field name="ai_bubble_border_color" widget="color"/>
+                                            <field name="ai_bubble_radius"/>
+                                            <field name="ai_avatar" widget="image" options="{'size': [64, 64]}"/>
+                                        </group>
+                                        <group string="Visitor Messages">
+                                            <field name="visitor_bubble_bg_color" widget="color"/>
+                                            <field name="visitor_bubble_text_color" widget="color"/>
+                                            <field name="visitor_bubble_border_color" widget="color"/>
+                                            <field name="visitor_bubble_radius"/>
+                                            <field name="visitor_alignment" widget="radio" options="{'horizontal': true}"/>
+                                        </group>
+                                        <group string="Both">
+                                            <field name="show_avatars"/>
+                                            <field name="show_bubble_tail"/>
+                                        </group>
+                                    </group>
+                                </page>
+                                <page string="Background" name="background">
+                                    <group>
+                                        <group>
+                                            <field name="chat_bg_color" widget="color"/>
+                                            <field name="chat_window_opacity"/>
+                                        </group>
+                                        <group>
+                                            <field name="chat_bg_image" widget="image" options="{'size': [120, 120]}"/>
+                                            <field name="chat_bg_image_opacity" invisible="not chat_bg_image"/>
+                                        </group>
+                                    </group>
+                                </page>
+                                <page string="Typography" name="typography">
+                                    <group>
+                                        <group>
+                                            <field name="font_family"/>
+                                            <field name="font_family_custom" invisible="font_family != 'custom'"
+                                                   required="font_family == 'custom'"/>
+                                            <field name="font_size"/>
+                                            <field name="font_weight"/>
+                                            <field name="line_height"/>
+                                        </group>
+                                    </group>
+                                </page>
+                                <page string="Input" name="input">
+                                    <group>
+                                        <group string="Message Field">
+                                            <field name="input_bg_color" widget="color"/>
+                                            <field name="input_text_color" widget="color"/>
+                                            <field name="input_placeholder"/>
+                                            <field name="input_placeholder_color" widget="color"/>
+                                            <field name="input_border_color" widget="color"/>
+                                            <field name="input_radius"/>
+                                        </group>
+                                        <group string="Send Button">
+                                            <field name="send_button_bg_color" widget="color"/>
+                                            <field name="send_button_icon_color" widget="color"/>
+                                        </group>
+                                    </group>
+                                </page>
+                                <page string="Forms" name="forms">
+                                    <group>
+                                        <group string="Fields">
+                                            <field name="form_field_bg_color" widget="color"/>
+                                            <field name="form_field_text_color" widget="color"/>
+                                            <field name="form_label_color" widget="color"/>
+                                            <field name="form_border_color" widget="color"/>
+                                            <field name="form_focus_color" widget="color"/>
+                                            <field name="form_radius"/>
+                                        </group>
+                                        <group string="Submit Button">
+                                            <field name="submit_bg_color" widget="color"/>
+                                            <field name="submit_text_color" widget="color"/>
+                                        </group>
+                                    </group>
+                                    <div class="text-muted small">
+                                        Applies to the forms shown inside the chat window: feedback and rating, transcript by
+                                        email, visitor name, and dropdowns.
+                                    </div>
+                                </page>
+                                <page string="Interactive" name="interactive">
+                                    <group>
+                                        <group string="Buttons">
+                                            <field name="button_bg_color" widget="color"/>
+                                            <field name="button_text_color" widget="color"/>
+                                            <field name="button_border_color" widget="color"/>
+                                            <field name="button_radius"/>
+                                        </group>
+                                        <group string="Quick Replies">
+                                            <field name="answer_layout" widget="radio"/>
+                                            <field name="quick_reply_bg_color" widget="color"/>
+                                            <field name="quick_reply_text_color" widget="color"/>
+                                            <field name="quick_reply_border_color" widget="color"/>
+                                            <field name="quick_reply_hover_bg_color" widget="color"/>
+                                            <field name="quick_reply_hover_text_color" widget="color"/>
+                                            <field name="quick_reply_radius"/>
+                                        </group>
+                                        <group string="Selectable Cards" invisible="answer_layout != 'cards'">
+                                            <field name="card_bg_color" widget="color"/>
+                                            <field name="card_text_color" widget="color"/>
+                                            <field name="card_border_color" widget="color"/>
+                                            <field name="card_selected_color" widget="color"/>
+                                            <field name="card_radius"/>
+                                        </group>
+                                        <group string="Validation">
+                                            <field name="error_color" widget="color"/>
+                                            <field name="success_color" widget="color"/>
+                                        </group>
+                                    </group>
+                                </page>
+                                <page string="Layout" name="layout">
+                                    <group>
+                                        <group string="Window">
+                                            <field name="window_width"/>
+                                            <field name="window_height"/>
+                                            <field name="window_radius"/>
+                                            <field name="mobile_fullscreen"/>
+                                        </group>
+                                        <group string="Spacing">
+                                            <field name="message_gap"/>
+                                            <field name="thread_padding"/>
+                                        </group>
+                                    </group>
+                                    <div class="text-muted small">
+                                        On tablets and small laptops the window is limited to the screen size. The window opens
+                                        next to the launcher (see the Launcher tab for its position).
+                                    </div>
+                                </page>
+                                <page string="Effects" name="effects">
+                                    <group>
+                                        <group>
+                                            <field name="shadow" widget="radio" options="{'horizontal': true}"/>
+                                            <field name="hover_effect" widget="radio" options="{'horizontal': true}"/>
+                                            <field name="transition_ms"/>
+                                        </group>
+                                        <group>
+                                            <field name="open_animation"/>
+                                            <field name="close_animation"/>
+                                        </group>
+                                    </group>
+                                    <div class="text-muted small">
+                                        Visitors who ask their device to reduce motion see no animation.
+                                    </div>
+                                </page>
+                                <page string="Accessibility" name="accessibility">
+                                    <p class="text-muted">
+                                        Contrast of the text and icon colours (WCAG 2.1). Saving is blocked while a
+                                        combination is below its minimum.
+                                    </p>
+                                    <field name="contrast_report" nolabel="1"/>
+                                </page>
+                            </notebook>
+                        </div>
+                        <div class="col-xl-5">
+                            <div class="o_xm_preview_sticky">
+                                <field name="preview_payload" widget="xammer_appearance_preview" nolabel="1"/>
+                            </div>
+                        </div>
+                    </div>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="xammer_livechat_appearance_action" model="ir.actions.act_window">
+        <field name="name">AI Chatbot Appearance</field>
+        <field name="res_model">xammer.livechat.appearance</field>
+        <field name="view_mode">list,form</field>
+        <field name="context">{'active_test': False}</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">Create a chat widget theme</p>
+            <p>Choose colours, fonts, sizes and animations, then select the Live Chat channels that use it.</p>
+        </field>
+    </record>
+
+    <record id="im_livechat_channel_view_form_xammer_appearance" model="ir.ui.view">
+        <field name="name">im_livechat.channel.form.xammer.appearance</field>
+        <field name="model">im_livechat.channel</field>
+        <field name="inherit_id" ref="im_livechat.im_livechat_channel_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='options']/group[1]" position="before">
+                <group string="AI Chatbot Appearance">
+                    <group>
+                        <field name="xammer_appearance_id" groups="im_livechat.im_livechat_group_manager"/>
+                    </group>
+                    <div class="text-muted small" colspan="2" invisible="not xammer_appearance_id">
+                        The theme replaces the button and window colours below.
+                    </div>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>

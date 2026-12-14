@@ -1,0 +1,217 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Field widget: toolbar + frame. The frame hosts a shadow root with the real widget stylesheet. -->
+    <t t-name="xammer_livechat_ai.AppearancePreview">
+        <div class="o_xm_preview" t-ref="wrapper">
+            <div class="o_xm_preview_toolbar d-flex flex-wrap gap-2 justify-content-between align-items-center mb-2">
+                <div class="btn-group btn-group-sm" role="group" aria-label="Preview device">
+                    <t t-foreach="devices" t-as="device" t-key="device.id">
+                        <button type="button" class="btn btn-secondary" t-att-class="{ 'active': state.device === device.id }"
+                                t-att-aria-pressed="state.device === device.id ? 'true' : 'false'"
+                                t-att-title="device.label" t-on-click="() => this.setDevice(device.id)">
+                            <i t-attf-class="fa {{ device.icon }} me-1"/><t t-esc="device.label"/>
+                        </button>
+                    </t>
+                </div>
+                <div class="btn-group btn-group-sm" role="group" aria-label="Preview state">
+                    <t t-foreach="scenes" t-as="scene" t-key="scene.id">
+                        <button type="button" class="btn btn-secondary" t-att-class="{ 'active': state.scene === scene.id }"
+                                t-att-aria-pressed="state.scene === scene.id ? 'true' : 'false'"
+                                t-on-click="() => this.setScene(scene.id)" t-esc="scene.label"/>
+                    </t>
+                </div>
+            </div>
+            <div class="o_xm_preview_stage" t-att-style="stageStyle">
+                <div class="o_xm_preview_frame" t-att-style="frameStyle">
+                    <div class="o_xm_preview_host" t-ref="host"/>
+                </div>
+            </div>
+            <p class="text-muted small mt-2 mb-0">
+                The preview follows your unsaved changes. Save to publish them on the website.
+            </p>
+        </div>
+    </t>
+
+    <!-- Copy of the native widget DOM (mail.ChatHub, mail.ChatWindow, mail.Message, mail.Composer,
+         im_livechat.LivechatButton, im_livechat.FeedbackPanel) with sample content. -->
+    <t t-name="xammer_livechat_ai.AppearancePreviewWidget">
+        <t t-set="t" t-value="p.texts"/>
+        <t t-set="logo" t-value="p.images.logo or defaultAvatar"/>
+        <t t-set="aiAvatar" t-value="p.images.ai_avatar or logo"/>
+        <t t-set="mobile" t-value="device === 'mobile'"/>
+        <div class="o-mail-ChatHub d-print-none">
+            <div class="o-mail-ChatHub-bubbles position-fixed d-flex flex-column align-content-start justify-content-end align-items-center"
+                 style="top: unset; left: unset; right: 25px; --mail-ChatHub-bubbles-bottom: 10px;" t-if="scene === 'closed'">
+                <div class="d-flex flex-column align-content-start justify-content-end align-items-center gap-1">
+                    <div class="o-mail-ChatHub-extraActions">
+                        <button type="button" class="btn o-livechat-LivechatButton p-3 d-flex justify-content-center align-items-center shadow rounded-circle"
+                                t-attf-style="color: {{ p.vars['--xm-launcher-icon-color'] }}; background-color: {{ p.vars['--xm-launcher-bg'] }};"
+                                aria-label="Open the chat">
+                            <img t-if="p.images.launcher_icon" class="o-xm-launcher-img" t-att-src="p.images.launcher_icon" alt=""/>
+                            <i t-else="" t-attf-class="fa {{ p.launcher_icon }} o-xm-launcher-icon" aria-hidden="true"/>
+                            <div t-if="p.flags.notification_mode !== 'never' and t.welcome_text"
+                                 class="o-livechat-LivechatButton-notification text-nowrap position-absolute bg-100 py-2 px-3 rounded o-livechat-LivechatButton-animate"
+                                 style="max-width: 75vw;">
+                                <p class="m-0 text-dark text-truncate" t-esc="t.welcome_text"/>
+                            </div>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            <div t-else="" class="o-mail-ChatWindow fixed-bottom overflow-hidden d-flex flex-column shadow bg-100"
+                 t-att-class="mobile ? 'w-100 h-100 o-mobile' : 'o-rounded-bubble border border-dark mb-2'"
+                 t-att-style="mobile ? '' : 'right: 91px; left: auto;'">
+                <div class="o-mail-ChatWindow-header d-flex align-items-center flex-shrink-0 bg-100 z-1 border-bottom border-secondary"
+                     t-attf-style="color: {{ p.vars['--xm-header-text'] }}; --o-mail-livechat-btn-color: {{ p.vars['--xm-header-text'] }}; background-color: {{ p.vars['--xm-header-bg'] }} !important;">
+                    <div t-if="p.flags.header_show_logo" class="o-mail-ChatWindow-threadAvatar position-relative bg-inherit my-0 me-1 py-2 ms-1 ps-2">
+                        <img class="rounded-3 object-fit-cover" t-att-src="logo" alt="Logo"/>
+                    </div>
+                    <div class="o-xm-header-titles d-flex flex-column o-min-width-0 o-mx-0_5 my-0 py-1"
+                         t-att-class="{ 'ps-3': !p.flags.header_show_logo }">
+                        <span class="o-xm-header-name text-truncate fw-bold" t-att-class="mobile ? 'fs-4' : 'fs-5'" t-esc="t.bot_name or 'Xammer Assistant'"/>
+                        <span t-if="subtitle" class="o-xm-header-subtitle text-truncate">
+                            <span t-if="p.flags.show_status" class="o-xm-status-dot" aria-hidden="true"/>
+                            <t t-esc="subtitle"/>
+                        </span>
+                    </div>
+                    <div class="ms-1 flex-grow-1"/>
+                    <div class="d-flex flex-shrink-0 me-1">
+                        <div class="o-mail-ActionList flex-shrink-0 d-flex align-items-center">
+                            <span class="o-mail-ActionList-group btn-group o-inline rounded-3 o-rounded-bubble">
+                                <button type="button" class="o-mail-ActionList-button btn btn-group-item o-first rounded-start-3 o-inline o-p-0_5 border-0 btn-secondary" aria-label="Fold"><i class="oi oi-fw oi-minus fa-fw"/></button>
+                                <button type="button" class="o-mail-ActionList-button btn btn-group-item o-last rounded-end-3 o-inline o-p-0_5 border-0 btn-secondary" aria-label="Close"><i class="oi fa-fw oi-close"/></button>
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Feedback form -->
+                <div t-if="scene === 'form'" class="d-flex flex-column bg-view flex-grow-1 p-3 overflow-auto">
+                    <div class="p-2">
+                        <div class="mb-4">
+                            <p class="text-center fs-6 mb-4">Did we correctly answer your question?</p>
+                            <div class="d-flex justify-content-center">
+                                <img class="mx-3" src="/rating/static/src/img/rating_5.png" alt="Good"/>
+                                <img class="mx-3 opacity-50" src="/rating/static/src/img/rating_3.png" alt="OK"/>
+                                <img class="mx-3 opacity-50" src="/rating/static/src/img/rating_1.png" alt="Bad"/>
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column mb-3">
+                            <label class="form-label mb-1">Your comment</label>
+                            <textarea class="form-control my-1" placeholder="Explain your note">The answers were quick and clear.</textarea>
+                            <label class="form-label mb-1 mt-2">Email for the transcript</label>
+                            <input type="email" class="form-control is-invalid" value="visitor@example"/>
+                            <div class="invalid-feedback d-block">Please enter a valid email address.</div>
+                            <label class="form-label mb-1 mt-2">Service</label>
+                            <select class="form-select"><option>Cloud cost optimisation</option></select>
+                            <button type="button" class="btn btn-primary align-self-end mt-3">Send</button>
+                        </div>
+                        <div class="d-flex gap-2 justify-content-center">
+                            <button type="button" class="btn btn-outline-secondary">Close</button>
+                            <button type="button" class="btn btn-outline-secondary">New Session</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conversation -->
+                <t t-else="">
+                    <div class="d-flex flex-column h-100 overflow-auto o-scrollbar-thin position-relative bg-inherit">
+                        <div class="o-mail-Thread position-relative flex-grow-1 d-flex flex-column overflow-auto o-scrollbar-thin bg-inherit o-pb-3_5">
+                            <div class="d-flex flex-column position-relative flex-grow-1 bg-inherit justify-content-end">
+                                <div class="o-mail-DateSection d-flex align-items-center w-100 fw-bold z-1 pt-2 px-2">
+                                    <hr class="o-discuss-separator flex-grow-1"/>
+                                    <span class="px-2 smaller text-muted opacity-50">Today</span>
+                                    <hr class="o-discuss-separator flex-grow-1"/>
+                                </div>
+                                <t t-call="xammer_livechat_ai.AppearancePreviewMessage">
+                                    <t t-set="color" t-value="'blue'"/><t t-set="first" t-value="true"/>
+                                    <t t-set="author" t-value="t.bot_name or 'Xammer Assistant'"/><t t-set="avatar" t-value="aiAvatar"/>
+                                    <t t-set="text">Hi! I'm the Xammer assistant. How can I help you today?</t>
+                                </t>
+                                <t t-call="xammer_livechat_ai.AppearancePreviewMessage">
+                                    <t t-set="color" t-value="'blue'"/><t t-set="first" t-value="false"/>
+                                    <t t-set="text">Choose a topic or type your question.</t>
+                                    <t t-set="answers" t-value="['Cloud cost audit', 'DevOps automation', 'Talk to an expert', 'Pricing']"/>
+                                </t>
+                                <t t-call="xammer_livechat_ai.AppearancePreviewMessage">
+                                    <t t-set="color" t-value="'green'"/><t t-set="first" t-value="true"/>
+                                    <t t-set="author" t-value="'Visitor'"/><t t-set="avatar" t-value="visitorAvatar"/>
+                                    <t t-set="text">How much can we save on AWS?</t>
+                                </t>
+                                <t t-call="xammer_livechat_ai.AppearancePreviewMessage">
+                                    <t t-set="color" t-value="'blue'"/><t t-set="first" t-value="true"/>
+                                    <t t-set="author" t-value="t.bot_name or 'Xammer Assistant'"/><t t-set="avatar" t-value="aiAvatar"/>
+                                    <t t-set="text">Most teams save 30–40% within 90 days. Could you share your email so our team can send a free audit?</t>
+                                </t>
+                                <t t-call="xammer_livechat_ai.AppearancePreviewMessage">
+                                    <t t-set="color" t-value="'blue'"/><t t-set="first" t-value="false"/>
+                                    <t t-set="text"><span class="o-xm-error">That doesn't look like a valid email address. Please try again.</span></t>
+                                </t>
+                                <span class="pt-1"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="o-mail-Composer d-grid flex-shrink-0 pt-0 position-relative o-chatWindow mx-2 my-1 mb-2">
+                            <div class="o-mail-Composer-coreMain d-flex flex-nowrap align-items-start flex-grow-1">
+                                <div class="o-mail-Composer-inputContainer o-mail-Composer-bg d-flex flex-grow-1 border o-rounded-bubble">
+                                    <div class="position-relative flex-grow-1 d-flex align-items-center">
+                                        <textarea class="o-mail-Composer-input o-mail-Composer-bg shadow-none overflow-auto o-scrollbar-thin o-discuss-text-body o-mail-Composer-inputStyle form-control border-0 o-rounded-bubble ps-3"
+                                                  rows="1" style="height: 34px; resize: none;" t-att-placeholder="t.input_placeholder or 'Say something...'"/>
+                                    </div>
+                                    <div class="d-flex align-items-center pe-1">
+                                        <button type="button" class="o-mail-Composer-send btn btn-link rounded-circle p-0 border-0" aria-label="Send">
+                                            <i class="fa fa-fw fa-lg fa-paper-plane-o"/>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </div>
+        </div>
+    </t>
+
+    <t t-name="xammer_livechat_ai.AppearancePreviewMessage">
+        <div class="o-mail-Message position-relative rounded-0 bg-inherit px-1" t-att-class="first ? 'pt-1 mt-1' : 'o-pt-0_5 o-squashed'" role="group">
+            <div class="o-mail-Message-core position-relative d-flex flex-shrink-0 bg-inherit">
+                <div class="o-mail-Message-sidebar d-flex flex-shrink-0 align-items-center flex-column bg-inherit align-items-start o-inChatWindow">
+                    <div t-if="first" class="o-mail-Message-avatarContainer position-relative bg-inherit rounded-3 o-inChatWindow">
+                        <img class="o-mail-Message-avatar w-100 h-100 rounded-3 object-fit-cover" t-att-src="avatar" alt=""/>
+                    </div>
+                </div>
+                <div class="w-100 o-min-width-0">
+                    <div t-if="first" class="o-mail-Message-header d-flex flex-wrap align-items-baseline lh-1 mb-1">
+                        <span class="o-mail-Message-author smaller"><strong class="me-1 o-fw-600" t-esc="author"/></span>
+                        <small class="o-mail-Message-date o-xsmaller">11:30 AM</small>
+                    </div>
+                    <div class="o-mail-Message-contentContainer position-relative d-flex">
+                        <div class="o-mail-Message-content o-min-width-0">
+                            <div class="o-mail-Message-textContent position-relative d-flex">
+                                <div t-if="first" class="o-mail-Message-bubbleTail position-absolute d-flex" t-attf-class="o-{{ color }}" style="left: -4px;">
+                                    <svg class="o-mail-Message-bubbleTailBg" width="6" height="12" viewBox="0 0 6 12"><path d="M6 0H0c2 2 6 6 6 12V0z" fill="currentColor"/></svg>
+                                </div>
+                                <div class="position-relative overflow-x-auto overflow-y-hidden d-inline-block o-discuss-text-body"
+                                     t-att-class="first ? 'o-rounded-bottom-bubble o-rounded-end-bubble' : 'o-rounded-bubble'">
+                                    <div class="o-mail-Message-bubble position-absolute top-0 start-0 w-100 h-100 border"
+                                         t-att-class="(first ? 'o-rounded-bottom-bubble o-rounded-end-bubble' : 'o-rounded-bubble') + ' o-' + color"/>
+                                    <div class="position-relative text-break o-mail-Message-body mb-0 py-2 align-self-start"
+                                         t-att-class="first ? 'o-rounded-end-bubble o-rounded-bottom-bubble' : 'o-rounded-bubble'">
+                                        <div class="o-mail-Message-richBody overflow-x-auto"><p class="m-0"><t t-out="text"/></p></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <ul class="p-0 m-0" t-if="answers">
+                                <li class="list-unstyled" t-foreach="answers" t-as="answer" t-key="answer_index">
+                                    <button type="button" class="btn btn-outline-primary w-100 mt-2 py-2" t-esc="answer"/>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

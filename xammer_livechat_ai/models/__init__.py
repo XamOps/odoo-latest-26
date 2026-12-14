@@ -10,3 +10,5 @@ from . import chatbot_script
 from . import chatbot_script_step
 from . import crm_lead
 from . import res_config_settings
+from . import xammer_livechat_appearance
+from . import im_livechat_channel

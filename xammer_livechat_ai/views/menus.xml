@@ -3,6 +3,9 @@
     <menuitem id="menu_xammer_ai_knowledge" name="Xammer AI Knowledge"
               parent="im_livechat.livechat_config" action="xammer_ai_profile_action"
               groups="im_livechat.im_livechat_group_manager,base.group_system" sequence="25"/>
+    <menuitem id="menu_xammer_livechat_appearance" name="AI Chatbot Appearance"
+              parent="im_livechat.livechat_config" action="xammer_livechat_appearance_action"
+              groups="im_livechat.im_livechat_group_manager,base.group_system" sequence="27"/>
     <menuitem id="menu_xammer_ai_settings" name="Xammer AI Settings"
               parent="im_livechat.livechat_config" action="xammer_settings_action"
               groups="base.group_system" sequence="26"/>

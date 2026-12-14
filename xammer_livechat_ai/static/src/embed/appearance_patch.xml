@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+
+    <!-- Launcher: icon or image from the theme, notification bubble mode and text. -->
+    <t t-inherit="im_livechat.LivechatButton" t-inherit-mode="extension">
+        <xpath expr="//button[hasclass('o-livechat-LivechatButton')]" position="attributes">
+            <attribute name="t-att-aria-label">xmAriaLabel</attribute>
+        </xpath>
+        <xpath expr="//i[hasclass('fa-commenting')]" position="replace">
+            <t t-if="xmAppearance">
+                <img t-if="xmIconUrl" class="o-xm-launcher-img" t-att-src="xmIconUrl" alt=""/>
+                <i t-else="" t-attf-class="fa {{ xmIconClass }} o-xm-launcher-icon" aria-hidden="true"/>
+            </t>
+            <t t-else="">$0</t>
+        </xpath>
+        <xpath expr="//div[hasclass('o-livechat-LivechatButton-notification')]" position="attributes">
+            <attribute name="t-if">xmShowNotification</attribute>
+        </xpath>
+        <xpath expr="//div[hasclass('o-livechat-LivechatButton-notification')]/p" position="attributes">
+            <attribute name="t-esc">xmNotificationText</attribute>
+        </xpath>
+    </t>
+
+    <!-- Root reference for the closing animation. -->
+    <t t-inherit="mail.ChatWindow" t-inherit-mode="extension">
+        <xpath expr="//div[hasclass('o-mail-ChatWindow')]" position="attributes">
+            <attribute name="t-ref">xmRoot</attribute>
+        </xpath>
+    </t>
+
+    <!-- Header: logo, chatbot name, status and subtitle while the chatbot answers. -->
+    <t t-inherit="mail.ChatWindow.headerContent" t-inherit-mode="extension">
+        <xpath expr="//div[@name='threadAvatar']" position="attributes">
+            <attribute name="t-if">xmShowHeaderAvatar</attribute>
+        </xpath>
+        <xpath expr="//img[@alt='Thread Image']" position="attributes">
+            <attribute name="t-att-src">xmHeaderLogo or (thread.parent_channel_id?.avatarUrl ?? thread.avatarUrl)</attribute>
+        </xpath>
+        <xpath expr="//div[@t-if='!state.editingName']" position="replace">
+            <div t-if="!state.editingName and xmBranded" class="o-xm-header-titles d-flex flex-column o-min-width-0 o-mx-0_5 my-0 py-1">
+                <span class="o-xm-header-name text-truncate fw-bold" t-att-class="{ 'fs-4': ui.isSmall, 'fs-5': !ui.isSmall }"
+                      t-esc="xmAppearance.texts.bot_name or props.chatWindow.displayName"
+                      t-att-title="xmAppearance.texts.bot_name or props.chatWindow.displayName"/>
+                <span t-if="xmSubtitle" class="o-xm-header-subtitle text-truncate">
+                    <span t-if="xmAppearance.flags.show_status" class="o-xm-status-dot" aria-hidden="true"/>
+                    <t t-esc="xmSubtitle"/>
+                </span>
+            </div>
+            <t t-else="">$0</t>
+        </xpath>
+    </t>
+</templates>
