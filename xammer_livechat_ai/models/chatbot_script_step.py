@@ -313,7 +313,10 @@ class ChatbotScriptStep(models.Model):
         channel.xammer_contact_stage = 'done'
         profile = self._xammer_profile()
         next_step = self.xammer_next_step_id or self._xammer_next_by_sequence()
-        if profile and profile.contact_done_text:
+        # The profile's closing text only when the next step does not post its own message (e.g. a "Create Lead"
+        # step with "Our team will get in touch soon"), so the visitor never gets two thank-you messages.
+        next_has_message = bool(next_step) and not is_html_empty(next_step.message)
+        if profile and profile.contact_done_text and not next_has_message:
             _pending(self.env)[channel.id] = {'reply': profile.contact_done_text}
         return next_step or self
 
