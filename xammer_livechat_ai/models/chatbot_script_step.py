@@ -16,6 +16,8 @@ the native bot helper. The buffer lives in ``cr.precommit.data`` so a rolled-bac
 import logging
 
 from odoo import api, fields, models
+from odoo.exceptions import ConcurrencyError, UserError
+from odoo.service.model import PG_CONCURRENCY_EXCEPTIONS_TO_RETRY
 from odoo.tools import html2plaintext, is_html_empty, plaintext2html
 
 from .chatbot_script import XAMMER_STEP_TYPES
@@ -313,7 +315,10 @@ class ChatbotScriptStep(models.Model):
         channel.xammer_contact_stage = 'done'
         profile = self._xammer_profile()
         next_step = self.xammer_next_step_id or self._xammer_next_by_sequence()
-        if profile and profile.contact_done_text:
+        # The profile's closing text only when the next step does not post its own message (e.g. a "Create Lead"
+        # step with "Our team will get in touch soon"), so the visitor never gets two thank-you messages.
+        next_has_message = bool(next_step) and not is_html_empty(next_step.message)
+        if profile and profile.contact_done_text and not next_has_message:
             _pending(self.env)[channel.id] = {'reply': profile.contact_done_text}
         return next_step or self
 
@@ -438,7 +443,40 @@ class ChatbotScriptStep(models.Model):
             existing.write(update)
             existing.message_post(body=self.env._('Contact details updated from the live chat conversation.'))
             return existing
-        return super()._process_step_create_lead(discuss_channel)
+        try:
+            with self.env.cr.savepoint():
+                return super()._process_step_create_lead(discuss_channel)
+        except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
+            raise  # let Odoo retry the request
+        except UserError as error:
+            # Another rule refused the new lead (e.g. an automation rejecting duplicate phone numbers) or an access
+            # rule blocked it. Keep the conversation going: attach the enquiry to the matching lead instead of
+            # failing the whole request, which would also lose the captured details and the closing message.
+            _logger.warning('Xammer chatbot: lead creation refused for channel %s: %s', channel.id, error)
+            return self._xammer_attach_to_existing_lead(channel, str(error))
+        except Exception as error:  # noqa: BLE001 - any failure of other modules must not break the visitor's chat
+            _logger.exception('Xammer chatbot: lead creation failed for channel %s', channel.id)
+            return self._xammer_attach_to_existing_lead(channel, repr(error))
+
+    def _xammer_attach_to_existing_lead(self, channel, reason):
+        values = channel.xammer_contact_values or {}
+        Lead = self.env['crm.lead'].sudo().with_context(active_test=False)
+        domain = []
+        if values.get('email'):
+            domain = [('email_from', '=ilike', values['email'])]
+        if values.get('phone'):
+            phone_domain = ['|', ('phone', '=', values['phone']), ('phone_sanitized', '=', values['phone'])]
+            domain = ['|'] + domain + phone_domain if domain else phone_domain
+        lead = Lead.search(domain, order='id desc', limit=1) if domain else Lead
+        _logger.info('Xammer chatbot: new lead refused for channel %s (%s); attached to lead %s',
+                     channel.id, reason, lead.id or '-')
+        if lead:
+            lines = [self.env._('New live chat enquiry (conversation #%s).', channel.id)]
+            labels = {'name': self.env._('Name'), 'email': self.env._('Email'), 'phone': self.env._('Phone'),
+                      'company': self.env._('Company'), 'service': self.env._('Service')}
+            lines += ['%s: %s' % (labels[key], values[key]) for key in FIELDS if values.get(key)]
+            lead.message_post(body=plaintext2html('\n'.join(lines)), subtype_xmlid='mail.mt_note')
+        return lead
 
     @api.model
     def _xammer_step_types(self):
