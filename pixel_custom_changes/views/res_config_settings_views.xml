@@ -37,6 +37,20 @@
 						</div>
 					</div>
 				</setting>
+				<setting string="RocketReach" id="rocketreach_api"
+			             help="Fetch lead contact details from RocketReach. The API key is read from odoo.conf (rocketreach_api_key), never from the database.">
+					<field name="rocketreach_enabled"/>
+					<div class="content-group mt16" invisible="not rocketreach_enabled">
+						<div class="row mt8">
+							<label for="rocketreach_status" string="Status" class="col-lg-3 o_light_label"/>
+							<field name="rocketreach_status"/>
+						</div>
+						<div class="mt8">
+							<button name="action_rocketreach_test_connection" type="object"
+							        string="Test Connection" class="btn-secondary"/>
+						</div>
+					</div>
+				</setting>
 			</xpath>
         </field>
     </record>
