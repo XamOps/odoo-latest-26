@@ -438,14 +438,16 @@ class ChatbotScriptStep(models.Model):
         existing = self.env['crm.lead'].sudo().with_context(active_test=False).search(
             [('origin_channel_id', '=', channel.id), ('xammer_capture', '=', True)], limit=1)
         if existing:
-            vals = self._chatbot_crm_prepare_lead_values(discuss_channel, '')
+            vals = self._chatbot_crm_prepare_lead_values(channel, '')
             update = {k: vals[k] for k in ('contact_name', 'partner_name', 'email_from', 'phone', 'xammer_required_service') if vals.get(k)}
             existing.write(update)
             existing.message_post(body=self.env._('Contact details updated from the live chat conversation.'))
             return existing
         try:
             with self.env.cr.savepoint():
-                return super()._process_step_create_lead(discuss_channel)
+                # sudo channel: lead creation reads the conversation (chatbot_message_ids is restricted to Live Chat
+                # managers), and some installed modules read it from the visitor's environment, which is refused.
+                return super()._process_step_create_lead(channel)
         except (ConcurrencyError, *PG_CONCURRENCY_EXCEPTIONS_TO_RETRY):
             raise  # let Odoo retry the request
         except UserError as error:
