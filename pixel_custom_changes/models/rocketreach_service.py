@@ -198,7 +198,25 @@ class RocketReachService(models.AbstractModel):
                 self._request('GET', '/person/checkStatus', params={'ids': profile['id']}))
             if polled:
                 profile = polled
+        self._log_phone_diagnostic(profile, attempts)  # TEMPORARY: remove after diagnosing phones
         return self._normalize_profile(profile)
+
+    @api.model
+    def _log_phone_diagnostic(self, profile, attempts):
+        """TEMPORARY. Logs the shape of a lookup answer: field names and counts only.
+
+        No value (name, email, phone number) and no key is written.
+        """
+        phones = profile.get('phones')
+        teaser = profile.get('teaser') if isinstance(profile.get('teaser'), dict) else {}
+        _logger.info(
+            "RocketReach diagnostic: status=%s polls=%s keys=%s phones_type=%s phones_count=%s "
+            "phone_types=%s emails_count=%s teaser_keys=%s teaser_phones=%s",
+            profile.get('status'), attempts, sorted(profile.keys()),
+            type(phones).__name__, len(phones) if isinstance(phones, list) else None,
+            sorted({p.get('type') for p in phones if isinstance(p, dict)}) if isinstance(phones, list) else None,
+            len(profile.get('emails') or []), sorted(teaser.keys()),
+            len(teaser.get('phones') or []) if isinstance(teaser.get('phones'), list) else teaser.get('phones'))
 
     # ------------------------------------------------------------------
     # Response handling
