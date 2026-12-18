@@ -246,3 +246,23 @@ class TestXammerDashboard(TransactionCase):
         self.assertEqual(kinds.count(('table', None)), 1)
         self.assertTrue(all('sample' in w.name.lower() for w in widgets))
         self.assertIn(dashboard.id, self._nav_ids(self.user_a))
+
+    # ------------------------------------------------------------ shared period helper
+    def test_period_helper(self):
+        from datetime import date
+        provider = self.env['xammer.dashboard.provider']
+        period = provider._get_period({'date_from': date(2025, 3, 1), 'date_to': date(2025, 3, 31)})
+        self.assertEqual((period['days'], period['granularity'], len(period['buckets'])), (31, 'day', 31))
+        self.assertEqual(period['prev_end'], period['start'])
+        self.assertEqual((period['end'] - period['start']).days, 31)
+        self.assertEqual((period['prev_end'] - period['prev_start']).days, 31)
+        long = provider._get_period({'date_from': date(2025, 1, 15), 'date_to': date(2025, 4, 30)})
+        self.assertEqual((long['granularity'], long['buckets'][0], len(long['buckets'])),
+                         ('month', date(2025, 1, 1), 4))
+        default = provider._get_period({})
+        self.assertEqual(default['days'], 30)
+        with self.assertRaises(UserError):
+            provider._get_period({'date_from': date(2000, 1, 1), 'date_to': date(2025, 1, 1)})
+        tz = provider.with_context(tz='Asia/Kolkata')._get_period({'date_from': date(2025, 3, 1), 'date_to': date(2025, 3, 1)})
+        self.assertEqual(tz['start'].isoformat(), '2025-02-28T18:30:00')
+
