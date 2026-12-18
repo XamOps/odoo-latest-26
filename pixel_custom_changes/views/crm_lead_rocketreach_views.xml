@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+    <!-- Fetch button + LinkedIn field on the CRM lead form -->
+    <record id="crm_lead_view_form_rocketreach" model="ir.ui.view">
+        <field name="name">crm.lead.form.rocketreach</field>
+        <field name="model">crm.lead</field>
+        <field name="inherit_id" ref="crm.crm_lead_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/button[1]" position="before">
+                <button name="action_rocketreach_fetch" type="object" string="Fetch"
+                        title="Fetch contact details from RocketReach"
+                        groups="sales_team.group_sale_salesman"
+                        invisible="not active"/>
+            </xpath>
+            <xpath expr="(//field[@name='website'])[1]" position="after">
+                <field name="linkedin_url" widget="url" placeholder="e.g. https://www.linkedin.com/in/..."/>
+            </xpath>
+            <xpath expr="(//field[@name='website'])[2]" position="after">
+                <field name="linkedin_url" widget="url" placeholder="e.g. https://www.linkedin.com/in/..."/>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="crm_lead_rocketreach_wizard_view_form" model="ir.ui.view">
+        <field name="name">crm.lead.rocketreach.wizard.form</field>
+        <field name="model">crm.lead.rocketreach.wizard</field>
+        <field name="arch" type="xml">
+            <form string="RocketReach">
+                <field name="state" invisible="1"/>
+                <field name="lead_id" invisible="1"/>
+                <div class="alert alert-warning" role="alert" invisible="not note">
+                    <field name="note"/>
+                </div>
+                <div class="alert alert-info" role="alert" invisible="state != 'select'">
+                    Several people match this lead. Select the right person to fetch their details
+                    (one RocketReach lookup credit is used).
+                </div>
+                <field name="candidate_ids" invisible="state != 'select'" nolabel="1">
+                    <list create="0" delete="0" edit="0">
+                        <field name="name"/>
+                        <field name="title"/>
+                        <field name="employer"/>
+                        <field name="location"/>
+                        <field name="linkedin_url" widget="url"/>
+                        <button name="action_select" type="object" string="Select" class="btn-primary"/>
+                    </list>
+                </field>
+                <div class="alert alert-info" role="alert" invisible="state != 'review'">
+                    Tick the fields to update on the lead. Only empty fields are ticked by default;
+                    existing values change only if you tick them.
+                </div>
+                <field name="line_ids" invisible="state != 'review'" nolabel="1">
+                    <list editable="bottom" create="0" delete="0"
+                          decoration-success="status == 'new'"
+                          decoration-warning="status == 'different'"
+                          decoration-muted="status == 'same'">
+                        <field name="label"/>
+                        <field name="current_value"/>
+                        <field name="new_value"/>
+                        <field name="status" widget="badge"
+                               decoration-success="status == 'new'"
+                               decoration-warning="status == 'different'"/>
+                        <field name="apply" readonly="status == 'same'"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_update_lead" type="object" string="Update Lead"
+                            class="btn-primary" invisible="state != 'review'" data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" data-hotkey="x" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>
