@@ -143,6 +143,17 @@ class TestChatbotFlow(XammerLivechatCase):
         self.assertEqual(len(lead), 1)
         self.assertFalse(lead.user_id)
 
+    def test_conversation_is_named_after_the_visitor(self):
+        channel = self.start_session()
+        guest = channel.livechat_customer_guest_ids
+        self.assertEqual(len(guest), 1)
+        for text in ('one', 'two', 'three'):
+            self.say(channel, text)
+        self.assertNotEqual(channel.name, 'Jane Doe')
+        self.say(channel, 'Jane Doe')
+        self.assertEqual(guest.name, 'Jane Doe')
+        self.assertEqual(channel.name, 'Jane Doe')
+
     def test_duplicate_lead_prevention(self):
         self.provider.handler = lambda text: {'wants_contact': True}
         channel = self.start_session()
