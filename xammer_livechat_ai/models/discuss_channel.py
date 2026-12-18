@@ -126,6 +126,31 @@ class DiscussChannel(models.Model):
         store.bus_send()
         return store
 
+    def write(self, vals):
+        result = super().write(vals)
+        if 'xammer_contact_values' in vals:
+            for channel in self.filtered(lambda c: c.channel_type == 'livechat'):
+                channel.sudo()._xammer_apply_visitor_name()
+        return result
+
+    def _xammer_apply_visitor_name(self):
+        """Name the conversation after the visitor once they gave their name.
+
+        Anonymous visitors are guests called "Visitor"; the guest and the conversation get the
+        given name. Logged-in customers (partners) are never renamed here.
+        """
+        self.ensure_one()
+        name = ((self.xammer_contact_values or {}).get('name') or '').strip()
+        if not name:
+            return
+        guests = self.livechat_customer_guest_ids
+        if not guests:
+            return
+        for guest in guests.filtered(lambda g: g.name != name):
+            guest.name = name
+        if self.name != name:
+            self.name = name
+
     def _add_members(self, **kwargs):
         members = super()._add_members(**kwargs)
         # A human operator joined a conversation run by a Xammer AI step: stop the AI on the visitor side now.

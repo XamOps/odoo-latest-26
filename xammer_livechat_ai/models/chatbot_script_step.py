@@ -411,6 +411,11 @@ class ChatbotScriptStep(models.Model):
     # ------------------------------------------------------------------
     def _chatbot_crm_prepare_lead_values(self, discuss_channel, description):
         vals = super()._chatbot_crm_prepare_lead_values(discuss_channel, description)
+        # Core leaves chatbot leads without a salesperson. Give them to the team's leader (the
+        # "Team Leader" of the sales team set on the step); no leader means it stays unassigned.
+        leader = self.env['crm.team'].sudo().browse(vals.get('team_id') or []).user_id
+        if leader.active:
+            vals['user_id'] = leader.id
         values = discuss_channel.sudo().xammer_contact_values or {}
         if values:
             service = values.get('service') or ''
