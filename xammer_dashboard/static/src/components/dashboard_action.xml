@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_dashboard.Dashboard">
+        <div class="o_xd">
+            <XdLoadingState t-if="state.loading and !state.dashboards.length" label="'Loading dashboards…'"/>
+            <XdErrorState t-elif="state.error" message="state.error" onRetry="() => this.refresh()"/>
+            <XdEmptyState t-elif="!state.dashboards.length" icon="'fa-tachometer'"
+                          title="'No dashboard available'"
+                          message="'No dashboard has been shared with you yet. Ask a Dashboard Administrator to authorize one of your groups.'"/>
+            <t t-else="">
+                <XdNav dashboards="state.dashboards" dashboardId="state.dashboardId"
+                       sectionId="state.sectionId" onSelect.bind="onSelect"/>
+                <main class="o_xd_main">
+                    <XdHeader title="title" subtitle="subtitle" description="description"
+                              loading="state.sectionLoading" onRefresh.bind="refresh">
+                        <XdDateFilter period="state.period" dateFrom="state.dateFrom" dateTo="state.dateTo"
+                                      onChange.bind="onFilterChange"/>
+                    </XdHeader>
+                    <div class="o_xd_content">
+                        <XdEmptyState t-if="!state.sectionId" icon="'fa-columns'" title="'No section'"
+                                      message="'This dashboard has no active section yet.'"/>
+                        <XdErrorState t-elif="state.sectionError" message="state.sectionError"
+                                      onRetry.bind="loadSection"/>
+                        <XdLoadingState t-elif="!state.section" label="'Loading section…'"/>
+                        <XdEmptyState t-elif="!state.section.widgets.length" icon="'fa-th-large'"
+                                      title="'No widget'"
+                                      message="'This section has no active widget yet.'"/>
+                        <div t-else="" t-attf-class="o_xd_grid {{state.sectionLoading ? 'o_xd_stale' : ''}}">
+                            <XdWidgetCard t-foreach="state.section.widgets" t-as="widget" t-key="widget.id"
+                                          widget="widget"/>
+                        </div>
+                    </div>
+                </main>
+            </t>
+        </div>
+    </t>
+</templates>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_dashboard.XdWidgetCard">
+        <section t-attf-class="o_xd_card o_xd_widget o_xd_widget_{{props.widget.widget_type}} {{spanClass}}"
+                 t-att-data-widget-id="props.widget.id">
+            <header class="o_xd_card_header">
+                <h3 class="o_xd_card_title" t-esc="props.widget.name"/>
+                <span t-if="isSample" class="o_xd_badge_sample">Sample data</span>
+            </header>
+            <div class="o_xd_card_body">
+                <XdErrorState t-if="props.widget.error" compact="true" message="props.widget.error"/>
+                <XdErrorState t-elif="!definition" compact="true"
+                              message="'Unsupported widget type.'"/>
+                <XdEmptyState t-elif="isEmpty" compact="true" title="'No data'"
+                              message="'This widget has nothing to show.'"/>
+                <t t-else="" t-component="definition.component" data="props.widget.data"
+                   title="props.widget.name"/>
+            </div>
+        </section>
+    </t>
+</templates>

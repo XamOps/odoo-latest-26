@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_dashboard.XdDataTable">
+        <div class="o_xd_table_wrap">
+            <table class="o_xd_table">
+                <thead>
+                    <tr>
+                        <t t-foreach="props.data.columns" t-as="column" t-key="column.key">
+                            <th t-att-class="{'o_xd_num': column.type === 'number'}"
+                                t-att-aria-sort="ariaSort(column)">
+                                <button type="button" class="o_xd_sort" t-on-click="() => this.sortBy(column)">
+                                    <t t-esc="column.label"/>
+                                    <i t-if="state.sortKey === column.key"
+                                       t-attf-class="fa {{state.sortDir === 1 ? 'fa-caret-up' : 'fa-caret-down'}}"
+                                       aria-hidden="true"/>
+                                </button>
+                            </th>
+                        </t>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="rows" t-as="row" t-key="row_index">
+                        <t t-foreach="props.data.columns" t-as="column" t-key="column.key">
+                            <td t-att-class="{'o_xd_num': column.type === 'number'}" t-esc="cell(row, column)"/>
+                        </t>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </t>
+</templates>

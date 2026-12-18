@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_dashboard.XdDateFilter">
+        <div class="o_xd_date_filter">
+            <select class="form-select form-select-sm o_xd_period" aria-label="Period"
+                    t-on-change="onPeriodChange">
+                <t t-foreach="periods" t-as="p" t-key="p.key">
+                    <option t-att-value="p.key" t-att-selected="p.key === props.period" t-esc="p.label"/>
+                </t>
+            </select>
+            <t t-if="props.period === 'custom'">
+                <input type="date" class="form-control form-control-sm o_xd_date_from" aria-label="From"
+                       t-att-value="props.dateFrom" t-on-change="(ev) => this.onDateChange('dateFrom', ev)"/>
+                <input type="date" class="form-control form-control-sm o_xd_date_to" aria-label="To"
+                       t-att-value="props.dateTo" t-on-change="(ev) => this.onDateChange('dateTo', ev)"/>
+                <span t-if="state.invalid" class="o_xd_date_invalid text-danger small" role="alert">
+                    Start date must be on or before the end date.
+                </span>
+            </t>
+        </div>
+    </t>
+</templates>

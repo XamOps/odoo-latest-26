@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_dashboard.XdChartContainer">
+        <div class="o_xd_chart">
+            <XdLoadingState t-if="state.status === 'loading'" compact="true" label="'Loading chart…'"/>
+            <XdErrorState t-elif="state.status === 'error'" compact="true"
+                          message="'The chart library could not be loaded.'"/>
+            <canvas t-else="" t-ref="canvas" role="img" t-att-aria-label="props.title"/>
+        </div>
+    </t>
+</templates>

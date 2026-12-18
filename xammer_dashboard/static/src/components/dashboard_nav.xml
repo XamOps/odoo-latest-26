@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_dashboard.XdNav">
+        <nav class="o_xd_nav" aria-label="Dashboards">
+            <div class="o_xd_brand">
+                <span class="o_xd_brand_mark" aria-hidden="true">X</span>
+                <span class="o_xd_brand_name">Xammer <small>Dashboards</small></span>
+            </div>
+            <ul class="o_xd_nav_list">
+                <li t-foreach="props.dashboards" t-as="dashboard" t-key="dashboard.id" class="o_xd_nav_group">
+                    <button type="button" t-att-data-dashboard-id="dashboard.id"
+                            t-attf-class="o_xd_nav_item o_xd_nav_dashboard {{dashboard.id === props.dashboardId ? 'active' : ''}}"
+                            t-att-aria-current="dashboard.id === props.dashboardId ? 'page' : undefined"
+                            t-on-click="() => props.onSelect(dashboard.id, dashboard.sections[0]?.id || false)">
+                        <i class="fa fa-th-large" aria-hidden="true"/>
+                        <span t-esc="dashboard.name"/>
+                    </button>
+                    <ul t-if="dashboard.id === props.dashboardId and dashboard.sections.length" class="o_xd_nav_sections">
+                        <li t-foreach="dashboard.sections" t-as="section" t-key="section.id">
+                            <button type="button" t-att-data-section-id="section.id"
+                                    t-attf-class="o_xd_nav_item o_xd_nav_section {{section.id === props.sectionId ? 'active' : ''}}"
+                                    t-att-aria-current="section.id === props.sectionId ? 'true' : undefined"
+                                    t-on-click="() => props.onSelect(dashboard.id, section.id)">
+                                <span t-esc="section.name"/>
+                            </button>
+                        </li>
+                    </ul>
+                </li>
+            </ul>
+        </nav>
+    </t>
+</templates>

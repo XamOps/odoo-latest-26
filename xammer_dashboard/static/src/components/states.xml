@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_dashboard.XdEmptyState">
+        <div t-attf-class="o_xd_state o_xd_state_empty {{props.compact ? 'o_xd_state_compact' : ''}}">
+            <i t-attf-class="fa {{props.icon}} o_xd_state_icon" aria-hidden="true"/>
+            <div class="o_xd_state_title" t-esc="props.title"/>
+            <div class="o_xd_state_message" t-if="props.message" t-esc="props.message"/>
+        </div>
+    </t>
+
+    <t t-name="xammer_dashboard.XdLoadingState">
+        <div t-attf-class="o_xd_state o_xd_state_loading {{props.compact ? 'o_xd_state_compact' : ''}}"
+             role="status" aria-live="polite">
+            <i class="fa fa-circle-o-notch fa-spin o_xd_state_icon" aria-hidden="true"/>
+            <div class="o_xd_state_message"><t t-esc="props.label or 'Loading…'"/></div>
+        </div>
+    </t>
+
+    <t t-name="xammer_dashboard.XdErrorState">
+        <div t-attf-class="o_xd_state o_xd_state_error {{props.compact ? 'o_xd_state_compact' : ''}}" role="alert">
+            <i class="fa fa-exclamation-triangle o_xd_state_icon" aria-hidden="true"/>
+            <div class="o_xd_state_title" t-esc="props.title or 'Something went wrong'"/>
+            <div class="o_xd_state_message" t-esc="props.message"/>
+            <button t-if="props.onRetry" type="button" class="btn btn-sm btn-outline-primary mt-2"
+                    t-on-click="props.onRetry">Retry</button>
+        </div>
+    </t>
+</templates>

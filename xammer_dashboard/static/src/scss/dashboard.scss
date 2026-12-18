@@ -1,0 +1,403 @@
+// Xammer dashboard. Every rule is scoped under .o_xd: nothing leaks into other backend screens.
+// Brand tokens follow theme_xammer (blue #2563EB, violet #8B5CF6, cyan #06B6D4, ink #0D1117).
+$xd-bg: #f4f6fa;
+$xd-surface: #ffffff;
+$xd-border: #e5e9f2;
+$xd-text: #0d1117;
+$xd-muted: #6e7781;
+$xd-accent: #2563eb;
+$xd-accent-soft: #e8efff;
+$xd-violet: #8b5cf6;
+$xd-sidebar: #0d1117;
+$xd-sidebar-text: #c9d1d9;
+$xd-up: #16a34a;
+$xd-down: #dc2626;
+$xd-radius: 12px;
+$xd-gap: 16px;
+$xd-shadow: 0 1px 2px rgba(13, 17, 23, 0.05), 0 1px 3px rgba(13, 17, 23, 0.06);
+
+.o_xd {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    background: $xd-bg;
+    color: $xd-text;
+    font-size: 0.875rem;
+
+    // ------------------------------------------------------------ sidebar
+    .o_xd_nav {
+        flex: 0 0 240px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding: 16px 12px;
+        background: $xd-sidebar;
+        color: $xd-sidebar-text;
+        overflow-y: auto;
+    }
+    .o_xd_brand {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 4px 8px 16px;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1rem;
+
+        small {
+            display: block;
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: $xd-sidebar-text;
+        }
+    }
+    .o_xd_brand_mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, $xd-accent, $xd-violet);
+        font-weight: 800;
+    }
+    .o_xd_nav_list,
+    .o_xd_nav_sections {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+    }
+    .o_xd_nav_sections {
+        margin: 2px 0 6px 18px;
+        padding-left: 10px;
+        border-left: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .o_xd_nav_item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        padding: 8px 10px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: inherit;
+        text-align: left;
+        cursor: pointer;
+
+        &:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+        &:focus-visible {
+            outline: 2px solid $xd-accent;
+            outline-offset: 1px;
+        }
+        &.active {
+            background: $xd-accent;
+            color: #fff;
+        }
+    }
+    .o_xd_nav_section.active {
+        background: rgba(37, 99, 235, 0.25);
+    }
+
+    // ------------------------------------------------------------ main area
+    .o_xd_main {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+    }
+    .o_xd_header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 24px;
+        background: $xd-surface;
+        border-bottom: 1px solid $xd-border;
+    }
+    .o_xd_crumb {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: $xd-muted;
+    }
+    .o_xd_title {
+        margin: 0;
+        font-size: 1.35rem;
+        font-weight: 700;
+    }
+    .o_xd_description {
+        margin: 2px 0 0;
+        color: $xd-muted;
+    }
+    .o_xd_header_tools,
+    .o_xd_date_filter {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+    .o_xd_date_filter {
+        .form-select,
+        .form-control {
+            width: auto;
+        }
+    }
+    .o_xd_content {
+        flex: 1 1 0;
+        min-height: 0;
+        overflow: auto;
+        padding: 20px 24px 32px;
+    }
+
+    // ------------------------------------------------------------ grid and cards
+    .o_xd_grid {
+        display: grid;
+        grid-template-columns: repeat(12, minmax(0, 1fr));
+        gap: $xd-gap;
+        transition: opacity 0.15s ease;
+
+        &.o_xd_stale {
+            opacity: 0.6;
+        }
+    }
+    .o_xd_span_kpi {
+        grid-column: span 3;
+    }
+    .o_xd_span_chart {
+        grid-column: span 6;
+    }
+    .o_xd_span_table {
+        grid-column: span 12;
+    }
+    .o_xd_card {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        background: $xd-surface;
+        border: 1px solid $xd-border;
+        border-radius: $xd-radius;
+        box-shadow: $xd-shadow;
+    }
+    .o_xd_card_header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 14px 16px 0;
+    }
+    .o_xd_card_title {
+        margin: 0;
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+        color: $xd-muted;
+    }
+    .o_xd_card_body {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: 12px 16px 16px;
+    }
+    .o_xd_badge_sample {
+        flex: 0 0 auto;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: #fff4d6;
+        color: #8a5a00;
+        font-size: 0.68rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+    }
+
+    // ------------------------------------------------------------ KPI
+    .o_xd_kpi {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+    }
+    .o_xd_kpi_icon {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: $xd-accent-soft;
+        color: $xd-accent;
+        font-size: 1.15rem;
+    }
+    .o_xd_kpi_value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        line-height: 1.1;
+    }
+    .o_xd_kpi_meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 10px;
+        margin-top: 4px;
+        font-size: 0.78rem;
+        color: $xd-muted;
+    }
+    .o_xd_trend {
+        font-weight: 600;
+        &.o_xd_trend_up {
+            color: $xd-up;
+        }
+        &.o_xd_trend_down {
+            color: $xd-down;
+        }
+    }
+
+    // ------------------------------------------------------------ chart
+    .o_xd_chart {
+        position: relative;
+        height: 280px;
+
+        canvas {
+            max-width: 100%;
+        }
+    }
+
+    // ------------------------------------------------------------ table
+    .o_xd_table_wrap {
+        max-height: 420px;
+        overflow: auto;
+    }
+    .o_xd_table {
+        width: 100%;
+        border-collapse: collapse;
+
+        th,
+        td {
+            padding: 9px 12px;
+            border-bottom: 1px solid $xd-border;
+            white-space: nowrap;
+        }
+        th {
+            position: sticky;
+            top: 0;
+            background: $xd-surface;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: $xd-muted;
+        }
+        tbody tr:hover {
+            background: $xd-bg;
+        }
+        .o_xd_num {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+    }
+    .o_xd_sort {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font: inherit;
+        text-transform: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+    }
+
+    // ------------------------------------------------------------ states
+    .o_xd_state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        margin: auto;
+        padding: 48px 24px;
+        max-width: 480px;
+        text-align: center;
+        color: $xd-muted;
+
+        &.o_xd_state_compact {
+            padding: 20px 8px;
+        }
+    }
+    .o_xd_state_icon {
+        font-size: 2rem;
+        color: #aab3c2;
+    }
+    .o_xd_state_error .o_xd_state_icon {
+        color: $xd-down;
+    }
+    .o_xd_state_title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: $xd-text;
+    }
+
+    // ------------------------------------------------------------ tablet
+    @media (max-width: 1199.98px) {
+        .o_xd_span_kpi {
+            grid-column: span 6;
+        }
+        .o_xd_span_chart {
+            grid-column: span 12;
+        }
+    }
+
+    // Narrow screens: the sidebar becomes a horizontal strip above the content.
+    @media (max-width: 991.98px) {
+        flex-direction: column;
+
+        .o_xd_nav {
+            flex: 0 0 auto;
+            flex-direction: row;
+            align-items: center;
+            padding: 8px 12px;
+            overflow: auto hidden;
+        }
+        .o_xd_brand {
+            padding: 0 8px 0 0;
+            small {
+                display: none;
+            }
+        }
+        .o_xd_nav_list {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .o_xd_nav_group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .o_xd_nav_sections {
+            display: flex;
+            gap: 4px;
+            margin: 0;
+            padding: 0 0 0 4px;
+            border-left: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .o_xd_nav_item {
+            width: auto;
+            white-space: nowrap;
+        }
+        .o_xd_header,
+        .o_xd_content {
+            padding-left: 16px;
+            padding-right: 16px;
+        }
+    }
+
+    @media (max-width: 575.98px) {
+        .o_xd_span_kpi {
+            grid-column: span 12;
+        }
+    }
+}
