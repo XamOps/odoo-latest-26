@@ -121,6 +121,28 @@ class TestChatbotFlow(XammerLivechatCase):
         self.say(channel, 'jane@example.com')
         self.assertEqual(channel.xammer_contact_stage, 'phone')
 
+    def test_lead_is_assigned_to_sales_team_leader(self):
+        leader = self.env['res.users'].create({'name': 'Team Leader', 'login': 'xammer_team_leader'})
+        team = self.env['crm.team'].create({'name': 'Chat Team', 'user_id': leader.id})
+        self.step_lead.crm_team_id = team
+        channel = self.start_session()
+        for text in ('one', 'two', 'three', 'Jane Doe', 'jane@example.com', '+1 415 555 0100', 'Acme Clinics', '1'):
+            self.say(channel, text)
+        lead = self.env['crm.lead'].sudo().search([('origin_channel_id', '=', channel.id)])
+        self.assertEqual(len(lead), 1)
+        self.assertEqual(lead.team_id, team)
+        self.assertEqual(lead.user_id, leader)
+
+    def test_lead_stays_unassigned_without_team_leader(self):
+        team = self.env['crm.team'].create({'name': 'No Leader Team', 'user_id': False})
+        self.step_lead.crm_team_id = team
+        channel = self.start_session()
+        for text in ('one', 'two', 'three', 'Jane Doe', 'jane@example.com', '+1 415 555 0100', 'Acme Clinics', '1'):
+            self.say(channel, text)
+        lead = self.env['crm.lead'].sudo().search([('origin_channel_id', '=', channel.id)])
+        self.assertEqual(len(lead), 1)
+        self.assertFalse(lead.user_id)
+
     def test_duplicate_lead_prevention(self):
         self.provider.handler = lambda text: {'wants_contact': True}
         channel = self.start_session()
