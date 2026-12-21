@@ -411,6 +411,11 @@ class ChatbotScriptStep(models.Model):
     # ------------------------------------------------------------------
     def _chatbot_crm_prepare_lead_values(self, discuss_channel, description):
         vals = super()._chatbot_crm_prepare_lead_values(discuss_channel, description)
+        # Source tracking: every lead created by a chatbot script carries the "Website Chatbot"
+        # medium (the native source is one record per script, so it cannot tell channels apart).
+        medium = self.env.ref('xammer_livechat_ai.utm_medium_website_chatbot', raise_if_not_found=False)
+        if medium:
+            vals['medium_id'] = medium.id
         # Core leaves chatbot leads without a salesperson. Give them to the team's leader (the
         # "Team Leader" of the sales team set on the step); no leader means it stays unassigned.
         leader = self.env['crm.team'].sudo().browse(vals.get('team_id') or []).user_id

@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_dashboard.XdDataTable">
+        <div class="o_xd_table_wrap">
+            <table t-att-class="{'o_xd_table': true, 'o_xd_table_wide': props.data.columns.length &gt; 6}">
+                <thead>
+                    <tr>
+                        <t t-foreach="props.data.columns" t-as="column" t-key="column.key">
+                            <th t-att-class="{'o_xd_num': column.type === 'number', 'o_xd_col_actions': column.type === 'actions'}"
+                                t-att-aria-sort="isSortable(column) ? ariaSort(column) : undefined">
+                                <button t-if="isSortable(column)" type="button" class="o_xd_sort"
+                                        t-on-click="() => this.sortBy(column)">
+                                    <t t-esc="column.label"/>
+                                    <i t-if="state.sortKey === column.key"
+                                       t-attf-class="fa {{state.sortDir === 1 ? 'fa-caret-up' : 'fa-caret-down'}}"
+                                       aria-hidden="true"/>
+                                </button>
+                                <t t-else="" t-esc="column.label"/>
+                            </th>
+                        </t>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="rows" t-as="row" t-key="row_index">
+                        <t t-foreach="props.data.columns" t-as="column" t-key="column.key">
+                            <td t-att-class="{'o_xd_num': column.type === 'number', 'o_xd_col_actions': column.type === 'actions'}">
+                                <t t-if="column.type === 'actions'">
+                                    <div class="o_xd_row_actions">
+                                        <button t-foreach="actionsOf(row)" t-as="rowAction" t-key="rowAction.name"
+                                                type="button" t-att-data-action="rowAction.name"
+                                                class="btn btn-sm btn-light o_xd_row_action"
+                                                t-att-title="rowAction.label" t-att-aria-label="rowAction.label"
+                                                t-on-click="() => rowAction.run(row)">
+                                            <i t-attf-class="fa {{rowAction.icon}}" aria-hidden="true"/>
+                                        </button>
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <t t-set="info" t-value="cell(row, column)"/>
+                                    <span t-if="column.type === 'badge'" t-attf-class="o_xd_pill o_xd_tone_{{info.tone or 'muted'}}"
+                                          t-esc="info.text"/>
+                                    <span t-else="" t-attf-class="o_xd_cell {{info.tone ? 'o_xd_text_' + info.tone : ''}}"
+                                          t-esc="info.text"/>
+                                    <div t-if="info.sub" class="o_xd_cell_sub" t-esc="info.sub"/>
+                                </t>
+                            </td>
+                        </t>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div t-if="showPager" class="o_xd_pager">
+            <span class="o_xd_pager_text" t-esc="pagerText"/>
+            <button type="button" class="btn btn-sm btn-light o_xd_pager_prev" aria-label="Previous page"
+                    t-att-disabled="currentPage === 0" t-on-click="() => this.goToPage(-1)">
+                <i class="fa fa-chevron-left" aria-hidden="true"/>
+            </button>
+            <button type="button" class="btn btn-sm btn-light o_xd_pager_next" aria-label="Next page"
+                    t-att-disabled="currentPage &gt;= pageCount - 1" t-on-click="() => this.goToPage(1)">
+                <i class="fa fa-chevron-right" aria-hidden="true"/>
+            </button>
+        </div>
+    </t>
+</templates>

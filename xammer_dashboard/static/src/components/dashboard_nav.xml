@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_dashboard.XdNav">
+        <nav t-attf-class="o_xd_nav {{props.collapsed ? 'o_xd_nav_collapsed' : ''}}" aria-label="Dashboards">
+            <div class="o_xd_brand">
+                <span class="o_xd_brand_mark" aria-hidden="true">X</span>
+                <span class="o_xd_brand_name">Xammer <small>Dashboards</small></span>
+            </div>
+            <div class="o_xd_nav_scroll">
+                <div t-foreach="categories" t-as="category" t-key="category.name" class="o_xd_nav_category">
+                    <div class="o_xd_nav_category_title" t-esc="category.name"/>
+                    <ul class="o_xd_nav_list">
+                        <li t-foreach="category.dashboards" t-as="dashboard" t-key="dashboard.id" class="o_xd_nav_group">
+                            <button type="button" t-att-data-dashboard-id="dashboard.id" t-att-title="dashboard.name"
+                                    t-attf-class="o_xd_nav_item o_xd_nav_dashboard {{dashboard.id === props.dashboardId ? 'active' : ''}}"
+                                    t-att-aria-current="dashboard.id === props.dashboardId ? 'page' : undefined"
+                                    t-on-click="() => props.onSelect(dashboard.id, dashboard.sections[0]?.id || false)">
+                                <i class="fa fa-th-large o_xd_nav_icon" aria-hidden="true"/>
+                                <span class="o_xd_nav_label" t-esc="dashboard.name"/>
+                            </button>
+                            <ul t-if="dashboard.id === props.dashboardId and dashboard.sections.length" class="o_xd_nav_sections">
+                                <li t-foreach="dashboard.sections" t-as="section" t-key="section.id">
+                                    <button type="button" t-att-data-section-id="section.id"
+                                            t-attf-class="o_xd_nav_item o_xd_nav_section {{section.id === props.sectionId ? 'active' : ''}}"
+                                            t-att-aria-current="section.id === props.sectionId ? 'true' : undefined"
+                                            t-on-click="() => props.onSelect(dashboard.id, section.id)">
+                                        <span class="o_xd_nav_label" t-esc="section.name"/>
+                                    </button>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <button type="button" class="o_xd_nav_toggle" t-on-click="props.onToggle"
+                    t-att-aria-label="props.collapsed ? 'Expand navigation' : 'Collapse navigation'"
+                    t-att-title="props.collapsed ? 'Expand navigation' : 'Collapse navigation'">
+                <i t-attf-class="fa {{props.collapsed ? 'fa-angle-double-right' : 'fa-angle-double-left'}}" aria-hidden="true"/>
+                <span class="o_xd_nav_label">Collapse</span>
+            </button>
+        </nav>
+    </t>
+</templates>

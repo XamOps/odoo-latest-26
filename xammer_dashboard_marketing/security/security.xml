@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="group_marketing_dashboard" model="res.groups">
+        <field name="name">Marketing Dashboard</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="xammer_dashboard.res_groups_privilege_xammer_dashboard"/>
+        <field name="implied_ids" eval="[(4, ref('xammer_dashboard.group_dashboard_user'))]"/>
+        <field name="comment">Can open the Marketing dashboard. The figures still follow the user's own CRM and Website access rights: add "Sales / User" (own or all documents) for lead and website traffic data. Without it the widgets show a "not allowed" message.</field>
+    </record>
+</odoo>
