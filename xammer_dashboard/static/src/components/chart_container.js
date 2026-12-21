@@ -11,7 +11,13 @@ import { XdErrorState, XdLoadingState } from "./states";
 export class XdChartContainer extends Component {
     static template = "xammer_dashboard.XdChartContainer";
     static components = { XdErrorState, XdLoadingState };
-    static props = { data: Object, title: { type: String, optional: true } };
+    static props = {
+        data: Object,
+        title: { type: String, optional: true },
+        params: { type: Object, optional: true },
+        setParams: { type: Function, optional: true },
+        reload: { type: Function, optional: true },
+    };
 
     setup() {
         this.canvas = useRef("canvas");
@@ -62,12 +68,13 @@ export class XdChartContainer extends Component {
                         label: dataset.label,
                         data: dataset.data,
                         borderColor: color,
-                        backgroundColor: isLine ? `${color}22` : `${color}cc`,
+                        backgroundColor: isLine ? `${color}14` : `${color}d9`,
                         borderWidth: isLine ? 2 : 0,
                         borderRadius: isLine ? 0 : 4,
-                        fill: isLine,
+                        fill: isLine && datasets.length === 1,
                         tension: 0.35,
-                        pointRadius: isLine ? 3 : 0,
+                        pointRadius: isLine ? 2 : 0,
+                        pointHoverRadius: 4,
                         maxBarThickness: 36,
                     };
                 }),
@@ -76,11 +83,12 @@ export class XdChartContainer extends Component {
                 responsive: true,
                 maintainAspectRatio: false,
                 animation: false,
+                interaction: { mode: "index", intersect: false },
                 plugins: {
                     legend: {
                         display: datasets.length > 1,
                         position: "bottom",
-                        labels: { boxWidth: 10, usePointStyle: true },
+                        labels: { boxWidth: 8, usePointStyle: true, color: "#475569" },
                     },
                     tooltip: {
                         callbacks: {
@@ -89,11 +97,20 @@ export class XdChartContainer extends Component {
                     },
                 },
                 scales: {
-                    x: { grid: { display: false } },
+                    x: {
+                        grid: { display: false },
+                        ticks: {
+                            color: "#64748B",
+                            // Daily series may skip labels; categories (bars) must all be shown.
+                            autoSkip: isLine,
+                            autoSkipPadding: 12,
+                            maxRotation: isLine ? 0 : 35,
+                        },
+                    },
                     y: {
                         beginAtZero: true,
                         grid: { color: "#E5E9F2" },
-                        ticks: { callback: (value) => formatValue(value) },
+                        ticks: { color: "#64748B", precision: 0, callback: (value) => formatValue(value) },
                     },
                 },
             },

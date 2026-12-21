@@ -37,18 +37,20 @@ class XammerDashboardProvider(models.AbstractModel):
       ``sudo()``, so the user's access rights and record rules apply to the business data.
     * Read data with the ORM (``search``, ``_read_group``). Never build SQL from the widget
       configuration and never evaluate it as code.
-    * ``filters`` is ``{'date_from': date|None, 'date_to': date|None}``, already validated.
+    * ``filters`` is ``{'date_from': date|None, 'date_to': date|None, 'params': {...}}``. Dates are
+      validated; ``params`` only has a checked shape, so validate the keys you read.
 
     Payloads (``widget_type`` -> dict)::
 
         kpi:   {'value': 12, 'format': 'number|percent|text', 'prefix': '', 'suffix': '',
-                'trend': 4.2, 'hint': '', 'icon': 'fa-users'}
+                'trend': 4.2, 'comparison': '', 'hint': '', 'icon': 'fa-users'}
         chart: {'chart_type': 'line|bar', 'labels': [...],
                 'datasets': [{'label': '', 'data': [...]}]}
         table: {'columns': [{'key': '', 'label': '', 'type': 'text|number'}],
                 'rows': [{'<key>': value}]}
 
-    Any payload may carry ``'is_sample': True`` to show the "Sample data" badge.
+    A KPI may add ``'comparison': 'vs previous 30 days'``, shown next to ``trend``. Provide a
+    ``trend`` only when a real comparison period exists.
     """
     _name = 'xammer.dashboard.provider'
     _description = 'Dashboard Data Provider'
@@ -63,14 +65,35 @@ class XammerDashboardProvider(models.AbstractModel):
         providers = {}
         for name in registry['xammer.dashboard.provider']._inherit_children:
             model = self.env[name]
-            if model._provider_key:
+            if model._provider_key and model._is_available():
                 providers[model._provider_key] = model
         return providers
+
+    @api.model
+    def _is_available(self):
+        """Whether this provider may be used on this database. Unavailable providers are not
+        offered in the widget form and their widgets show a configuration message."""
+        return True
 
     @api.model
     def _validate_config(self, widget_type, config):
         """Raise ValidationError when ``config`` does not suit ``widget_type``."""
         return None
+
+    @api.model
+    def _get_filter_definitions(self, widget_type, config, filters):
+        """Extra filter controls this widget understands, shown above the section.
+
+        Each definition is a dict, merged by ``name`` across the widgets of a section:
+
+        * ``{'name', 'type': 'select', 'label', 'all_label', 'options': [{'value', 'label'}]}``
+        * ``{'name', 'type': 'toggle', 'label'}``
+        * ``{'name', 'type': 'search', 'label', 'placeholder'}``
+
+        The client sends the chosen values back in ``filters['params']``; the provider must
+        validate them, like any client input.
+        """
+        return []
 
     @api.model
     def _get_data(self, widget_type, config, filters):

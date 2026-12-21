@@ -1,11 +1,13 @@
 /** @odoo-module **/
 import { Component, onWillStart, useState } from "@odoo/owl";
 import { registry } from "@web/core/registry";
+import { browser } from "@web/core/browser/browser";
 import { useService } from "@web/core/utils/hooks";
-import { DEFAULT_PERIOD, periodRange } from "../core/utils";
+import { DEFAULT_PERIOD, formatPeriod, formatUpdated, friendlyError, periodRange } from "../core/utils";
 import { XdNav } from "./dashboard_nav";
 import { XdHeader } from "./dashboard_header";
 import { XdDateFilter } from "./date_filter";
+import { XdFilterBar } from "./filter_bar";
 import { XdWidgetCard } from "./widget_card";
 import { XdEmptyState, XdErrorState, XdLoadingState } from "./states";
 // Registers the widget bodies in the "xammer_dashboard.widgets" registry.
@@ -13,10 +15,12 @@ import "./kpi_card";
 import "./chart_container";
 import "./data_table";
 
+const COLLAPSE_KEY = "xammer_dashboard.nav_collapsed";
+
 /** Client action `xammer_dashboard.main`. All data and access control come from the server. */
 export class XammerDashboard extends Component {
     static template = "xammer_dashboard.Dashboard";
-    static components = { XdNav, XdHeader, XdDateFilter, XdWidgetCard, XdEmptyState, XdErrorState, XdLoadingState };
+    static components = { XdNav, XdHeader, XdDateFilter, XdFilterBar, XdWidgetCard, XdEmptyState, XdErrorState, XdLoadingState };
     static props = { "*": true };
 
     setup() {
@@ -31,6 +35,9 @@ export class XammerDashboard extends Component {
             section: null,
             sectionLoading: false,
             sectionError: null,
+            generatedAt: null,
+            params: {}, // provider filters (search, selections, page), reset with the section
+            collapsed: browser.localStorage.getItem(COLLAPSE_KEY) === "1",
             ...this.initialFilters(),
         });
         onWillStart(() => this.loadNavigation());
@@ -52,6 +59,12 @@ export class XammerDashboard extends Component {
     get subtitle() {
         return this.sectionSummary ? this.dashboard.name : "";
     }
+    get periodLabel() {
+        return formatPeriod(this.state.dateFrom, this.state.dateTo);
+    }
+    get updated() {
+        return formatUpdated(this.state.generatedAt);
+    }
     get description() {
         return this.sectionSummary?.description || this.dashboard?.description || "";
     }
@@ -67,7 +80,7 @@ export class XammerDashboard extends Component {
             const section = current?.sections.find((s) => s.id === this.state.sectionId) || current?.sections[0];
             this.state.sectionId = section?.id || false;
         } catch (error) {
-            this.state.error = error.data?.message || error.message || String(error);
+            this.state.error = friendlyError(error).message;
         } finally {
             this.state.loading = false;
         }
@@ -86,15 +99,20 @@ export class XammerDashboard extends Component {
         this.state.sectionLoading = true;
         try {
             const section = await this.orm.call("xammer.dashboard.section", "get_section_data", [sectionId], {
-                filters: { date_from: this.state.dateFrom, date_to: this.state.dateTo },
+                filters: {
+                    date_from: this.state.dateFrom,
+                    date_to: this.state.dateTo,
+                    params: this.state.params,
+                },
             });
             if (request === this.requestId) {
                 this.state.section = section;
+                this.state.generatedAt = section.generated_at;
             }
         } catch (error) {
             if (request === this.requestId) {
-                this.state.section = null;
-                this.state.sectionError = error.data?.message || error.message || String(error);
+                // The previous section stays, so the filters remain visible and can be cleared.
+                this.state.sectionError = friendlyError(error);
             }
         } finally {
             if (request === this.requestId) {
@@ -110,11 +128,44 @@ export class XammerDashboard extends Component {
         this.state.dashboardId = dashboardId;
         this.state.sectionId = sectionId;
         this.state.section = null;
+        this.state.params = {};
+        return this.loadSection();
+    }
+
+    toggleNav() {
+        this.state.collapsed = !this.state.collapsed;
+        browser.localStorage.setItem(COLLAPSE_KEY, this.state.collapsed ? "1" : "0");
+    }
+
+    /** Provider filters: a change goes back to the first page. */
+    onParamsChange(changes) {
+        const params = { ...this.state.params };
+        for (const [name, value] of Object.entries(changes)) {
+            if (value === null || value === undefined || value === "" || value === false) {
+                delete params[name];
+            } else {
+                params[name] = value;
+            }
+        }
+        if (!("page" in changes)) {
+            delete params.page;
+        }
+        this.state.params = params;
+        return this.loadSection();
+    }
+
+    onFilterValue(name, value) {
+        return this.onParamsChange({ [name]: value });
+    }
+
+    resetParams() {
+        this.state.params = {};
         return this.loadSection();
     }
 
     onFilterChange({ period, dateFrom, dateTo }) {
         Object.assign(this.state, { period, dateFrom, dateTo });
+        delete this.state.params.page;
         return this.loadSection();
     }
 

@@ -4,6 +4,7 @@ import re
 from odoo import api, models
 from odoo.exceptions import ValidationError
 
+PARAM_DEVELOPMENT_DATA = 'xammer_dashboard.development_data'
 KPI_FORMATS = ('number', 'percent', 'text')
 CHART_TYPES = ('line', 'bar')
 COLUMN_TYPES = ('text', 'number')
@@ -20,18 +21,28 @@ def _is_number(value):
 
 
 class XammerDashboardProviderSample(models.AbstractModel):
-    """Static sample data read from the widget configuration. It touches no business model."""
+    """Static fixtures read from the widget configuration, for development and tests only.
+
+    It touches no business model and is **off by default**: it is available only when the
+    system parameter ``xammer_dashboard.development_data`` is ``True``. The optional addon
+    ``xammer_dashboard_dev`` sets it. A production database never has it, so a widget bound to
+    this provider shows a configuration message instead of figures.
+    """
     _name = 'xammer.dashboard.provider.sample'
     _inherit = ['xammer.dashboard.provider']
-    _description = 'Dashboard Sample Data Provider'
+    _description = 'Dashboard Static Fixtures Provider (development only)'
 
-    _provider_key = 'sample'
-    _provider_label = 'Sample data'
+    _provider_key = 'sample'  # historical key, kept so existing development widgets keep working
+    _provider_label = 'Static fixtures (development only)'
+
+    @api.model
+    def _is_available(self):
+        return self.env['ir.config_parameter'].sudo().get_param(PARAM_DEVELOPMENT_DATA) == 'True'
 
     @api.model
     def _validate_config(self, widget_type, config):
         error = self.env._
-        text_keys = {'kpi': ('prefix', 'suffix', 'hint')}.get(widget_type, ())
+        text_keys = {'kpi': ('prefix', 'suffix', 'hint', 'comparison')}.get(widget_type, ())
         for key in text_keys:
             if key in config and not (isinstance(config[key], str) and len(config[key]) <= MAX_TEXT):
                 raise ValidationError(error("'%s' must be a short text.", key))
@@ -79,7 +90,7 @@ class XammerDashboardProviderSample(models.AbstractModel):
     def _get_data(self, widget_type, config, filters):
         self._validate_config(widget_type, config)
         if widget_type == 'kpi':
-            data = {key: config[key] for key in ('value', 'prefix', 'suffix', 'trend', 'hint', 'icon')
+            data = {key: config[key] for key in ('value', 'prefix', 'suffix', 'trend', 'comparison', 'hint', 'icon')
                     if key in config}
             data['format'] = config.get('format', 'number')
         elif widget_type == 'chart':
@@ -95,5 +106,4 @@ class XammerDashboardProviderSample(models.AbstractModel):
                             for c in config['columns']],
                 'rows': [{key: row.get(key) for key in keys} for row in config['rows']],
             }
-        data['is_sample'] = True
         return data

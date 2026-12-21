@@ -9,6 +9,10 @@ class XammerDashboard(models.Model):
 
     name = fields.Char(required=True, translate=True)
     description = fields.Text(translate=True)
+    category = fields.Char(
+        translate=True,
+        help="Groups dashboards in the sidebar, for example a department name. "
+             "Dashboards without a category appear under 'Dashboards'.")
     active = fields.Boolean(default=True)
     sequence = fields.Integer(default=10)
     section_ids = fields.One2many('xammer.dashboard.section', 'dashboard_id', string='Sections')
@@ -47,5 +51,6 @@ class XammerDashboard(models.Model):
             'id': dashboard.id,
             'name': dashboard.name,
             'description': dashboard.description or '',
+            'category': dashboard.category or '',
             'sections': by_dashboard.get(dashboard.id, []),
         } for dashboard in dashboards]

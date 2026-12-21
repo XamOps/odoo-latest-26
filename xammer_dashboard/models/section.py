@@ -4,6 +4,9 @@ from datetime import date
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
+MAX_PARAMS = 20
+MAX_PARAM_TEXT = 200
+
 class XammerDashboardSection(models.Model):
     _name = 'xammer.dashboard.section'
     _description = 'Xammer Dashboard Section'
@@ -34,7 +37,31 @@ class XammerDashboardSection(models.Model):
             result[key] = value
         if result['date_from'] and result['date_to'] and result['date_from'] > result['date_to']:
             raise UserError(self.env._("The start date must not be after the end date."))
+        result['params'] = self._sanitize_params(filters.get('params'))
         return result
+
+    @api.model
+    def _sanitize_params(self, params):
+        """Provider-specific filter values (search text, selections, page). Only the shape is
+        checked here: scalars and short lists of integers. Each provider validates its own keys."""
+        if not params:
+            return {}
+        if not isinstance(params, dict) or len(params) > MAX_PARAMS:
+            raise UserError(self.env._("Invalid filters."))
+        clean = {}
+        for key, value in params.items():
+            if not (isinstance(key, str) and 0 < len(key) <= 40):
+                raise UserError(self.env._("Invalid filters."))
+            if isinstance(value, list):
+                if len(value) > 50 or not all(isinstance(v, int) and not isinstance(v, bool) for v in value):
+                    raise UserError(self.env._("Invalid filters."))
+            elif isinstance(value, str):
+                if len(value) > MAX_PARAM_TEXT:
+                    raise UserError(self.env._("Invalid filters."))
+            elif not (value is None or isinstance(value, (bool, int, float))):
+                raise UserError(self.env._("Invalid filters."))
+            clean[key] = value
+        return clean
 
     @api.model
     def get_section_data(self, section_id, filters=None):
@@ -51,9 +78,15 @@ class XammerDashboardSection(models.Model):
         if not section or not section.dashboard_id.filtered('active'):
             raise AccessError(self.env._("You are not allowed to access this dashboard section."))
         widgets = self.env['xammer.dashboard.widget'].search([('section_id', '=', section.id)])
+        definitions = {}
+        for widget in widgets:
+            for definition in widget._get_filter_definitions(filters):
+                definitions.setdefault(definition['name'], definition)
         return {
             'id': section.id,
             'name': section.name,
             'description': section.description or '',
+            'generated_at': fields.Datetime.to_string(fields.Datetime.now()),
+            'filters': list(definitions.values()),
             'widgets': [widget._get_payload(filters) for widget in widgets],
         }

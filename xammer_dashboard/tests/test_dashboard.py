@@ -14,6 +14,8 @@ class TestXammerDashboard(TransactionCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
+        # The static provider is development-only and off by default; these tests need it.
+        cls.env['ir.config_parameter'].sudo().set_param('xammer_dashboard.development_data', 'True')
         cls.group_a = cls.env['res.groups'].create({'name': 'XD test group A'})
         cls.group_b = cls.env['res.groups'].create({'name': 'XD test group B'})
 
@@ -120,7 +122,8 @@ class TestXammerDashboard(TransactionCase):
     def test_providers_are_discovered(self):
         providers = self.env['xammer.dashboard.provider']._get_providers()
         self.assertIn('sample', providers)
-        self.assertIn(('sample', 'Sample data'), self.env['xammer.dashboard.widget']._selection_provider())
+        self.assertIn(('sample', 'Static fixtures (development only)'),
+                      self.env['xammer.dashboard.widget']._selection_provider())
 
     def test_config_is_data_not_code(self):
         payload = "__import__('os').system('touch /tmp/xd_pwned')"
@@ -203,7 +206,7 @@ class TestXammerDashboard(TransactionCase):
         self.assertEqual(by_name['C']['data']['labels'], ['a', 'b'])
         self.assertEqual(by_name['T']['data']['rows'], [{'k': 'v'}])
         for widget in data['widgets']:
-            self.assertTrue(widget['data']['is_sample'])
+            self.assertNotIn('is_sample', widget['data'], "No 'sample' marker reaches the interface")
             self.assertFalse(widget['error'])
 
     def test_failing_widget_does_not_break_section(self):
@@ -234,18 +237,49 @@ class TestXammerDashboard(TransactionCase):
             data = self.env['xammer.dashboard.section'].with_user(self.user_a).get_section_data(self.section.id)
         self.assertTrue(all(w['error'] and 'Sensitive' not in w['error'] for w in data['widgets']))
 
-    # ------------------------------------------------------------ sample dashboard
-    def test_sample_dashboard(self):
-        dashboard = self.env.ref('xammer_dashboard.sample_dashboard')
-        self.assertIn('sample data', dashboard.name.lower())
-        widgets = self.env['xammer.dashboard.widget'].search([('dashboard_id', '=', dashboard.id)])
-        kinds = [(w.widget_type, json.loads(w.config).get('chart_type')) for w in widgets]
-        self.assertEqual(kinds.count(('kpi', None)), 4)
-        self.assertEqual(kinds.count(('chart', 'line')), 1)
-        self.assertEqual(kinds.count(('chart', 'bar')), 1)
-        self.assertEqual(kinds.count(('table', None)), 1)
-        self.assertTrue(all('sample' in w.name.lower() for w in widgets))
-        self.assertIn(dashboard.id, self._nav_ids(self.user_a))
+    # ------------------------------------------------------------ production safety
+    def test_core_ships_no_fixture_data(self):
+        """Installing the core addon creates no dashboard, section or widget."""
+        from odoo.modules.module import Manifest
+        manifest = Manifest.for_addon('xammer_dashboard')
+        for path in list(manifest['data']) + list(manifest.get('demo', [])):
+            self.assertFalse(path.startswith('data/'), "Fixture or demo data must live in xammer_dashboard_dev")
+            self.assertNotIn('sample', path)
+        self.assertNotIn('xammer_dashboard_dev', manifest['depends'])
+
+    def test_static_provider_is_off_by_default(self):
+        """Without the development switch, fixtures cannot be displayed or selected."""
+        self.env['ir.config_parameter'].sudo().set_param('xammer_dashboard.development_data', False)
+        self.assertNotIn('sample', self.env['xammer.dashboard.provider']._get_providers())
+        self.assertNotIn('sample', dict(self.env['xammer.dashboard.widget']._selection_provider()))
+        payload = self.kpi._get_payload({'date_from': None, 'date_to': None})
+        self.assertIsNone(payload['data'])
+        self.assertEqual(payload['error_code'], 'config')
+        self.assertIn('not configured', payload['error'])
+        with self.assertRaises(ValidationError):
+            self.kpi.write({'config': '{"value": 7}'})
+        data = self.env['xammer.dashboard.section'].with_user(self.user_a).get_section_data(self.section.id)
+        self.assertTrue(all(w['data'] is None and w['error_code'] == 'config' for w in data['widgets']))
+
+    def test_navigation_exposes_category_and_timestamp(self):
+        self.dashboard.category = 'Finance'
+        nav = self.env['xammer.dashboard'].with_user(self.user_a).get_navigation()
+        mine = next(d for d in nav if d['id'] == self.dashboard.id)
+        self.assertEqual(mine['category'], 'Finance')
+        data = self.env['xammer.dashboard.section'].with_user(self.user_a).get_section_data(self.section.id)
+        self.assertTrue(data['generated_at'])
+
+    def test_error_codes(self):
+        denied = self.env['xammer.dashboard.provider.sample']
+        sample = type(denied)
+
+        def raise_access(model, widget_type, config, filters):
+            raise AccessError("secret model detail")
+
+        with patch.object(sample, '_get_data', raise_access):
+            payload = self.kpi._get_payload({'date_from': None, 'date_to': None})
+        self.assertEqual(payload['error_code'], 'access')
+        self.assertNotIn('secret', payload['error'])
 
     # ------------------------------------------------------------ shared period helper
     def test_period_helper(self):

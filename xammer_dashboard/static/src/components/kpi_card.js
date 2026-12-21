@@ -6,7 +6,13 @@ import { formatValue } from "../core/utils";
 /** Body of a KPI widget. Payload: {value, format, prefix, suffix, trend, hint, icon}. */
 export class XdKpiCard extends Component {
     static template = "xammer_dashboard.XdKpiCard";
-    static props = { data: Object, title: { type: String, optional: true } };
+    static props = {
+        data: Object,
+        title: { type: String, optional: true },
+        params: { type: Object, optional: true },
+        setParams: { type: Function, optional: true },
+        reload: { type: Function, optional: true },
+    };
 
     get display() {
         const { value, format, prefix, suffix } = this.props.data;

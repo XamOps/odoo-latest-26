@@ -16,14 +16,11 @@ class TestXammerDashboardUI(HttpCase):
             "", "", login='admin', timeout=1200, success_signal="[HOOT] Test suite succeeded",
         )
 
-    def test_dashboard_tour(self):
-        self.start_tour(ACTION_URL, 'xammer_dashboard_tour', login='admin')
-
     def test_empty_state_tour(self):
         self.env['res.users'].with_context(no_reset_password=True).create({
             'name': 'XD empty', 'login': 'xd_empty', 'password': 'xd_empty',
             'group_ids': [Command.set([self.env.ref('xammer_dashboard.group_dashboard_user').id])],
         })
-        # The sample dashboard is authorized for every Dashboard User: remove it for this check.
-        self.env.ref('xammer_dashboard.sample_dashboard').group_ids = [Command.clear()]
+        # Other addons may authorize dashboards for every Dashboard User: remove that for this check.
+        self.env['xammer.dashboard'].search([]).write({'group_ids': [Command.clear()]})
         self.start_tour(ACTION_URL, 'xammer_dashboard_empty_tour', login='xd_empty')

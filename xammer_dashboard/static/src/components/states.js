@@ -28,6 +28,7 @@ export class XdErrorState extends Component {
     static props = {
         message: String,
         title: { type: String, optional: true },
+        icon: { type: String, optional: true },
         onRetry: { type: Function, optional: true },
         compact: { type: Boolean, optional: true },
     };

@@ -1,7 +1,7 @@
 /** @odoo-module **/
 import { describe, expect, test } from "@odoo/hoot";
 import { makeMockEnv } from "@web/../tests/web_test_helpers";
-import { DEFAULT_PERIOD, formatValue, periodRange } from "@xammer_dashboard/core/utils";
+import { DEFAULT_PERIOD, formatValue, friendlyError, periodRange } from "@xammer_dashboard/core/utils";
 
 const { DateTime } = luxon;
 
@@ -23,4 +23,17 @@ test("xammer_dashboard formatValue handles numbers, percents, text and empty val
     expect(formatValue("n/a")).toBe("n/a");
     expect(formatValue(1284)).toBe("1,284");
     expect(formatValue(3.84, "percent")).toBe("3.8 %");
+});
+
+test("xammer_dashboard friendlyError never exposes technical details", async () => {
+    await makeMockEnv();
+    const access = friendlyError({
+        data: { name: "odoo.exceptions.AccessError", message: "Sorry, X (id=67) can't read 'documents.document'" },
+    });
+    expect(access.code).toBe("access");
+    expect(access.message).not.toMatch(/documents|id=67/);
+    const user = friendlyError({ data: { name: "odoo.exceptions.UserError", message: "Invalid date filter." } });
+    expect(user.message).toBe("Invalid date filter.");
+    const server = friendlyError({ data: { name: "builtins.KeyError", message: "Traceback: secret" } });
+    expect(server.message).not.toMatch(/Traceback|secret/);
 });

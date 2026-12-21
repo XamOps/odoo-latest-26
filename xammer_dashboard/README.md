@@ -7,7 +7,7 @@ Reusable dashboard framework for Odoo 19 Community (Phase 1). No department inte
     odoo-bin -c config/odoo.conf -d <db> -i xammer_dashboard      # upgrade: -u xammer_dashboard
 
 Menu: **Dashboards > Dashboards** (viewer), **Dashboards > Configuration > Dashboards / Sections / Widgets** (administrators).
-A sample dashboard ("Sample Dashboard (sample data)") is installed as noupdate data. Archive or delete it in production.
+The addon installs no dashboards, sections or widgets: they come from addons that provide a data provider (for example `xammer_dashboard_marketing`) or are created by administrators.
 
 ## Security
 
@@ -48,3 +48,23 @@ Browser tests need Chrome and the `websocket-client` Python package.
 - [ ] Resize to desktop (>1200px) and tablet (768-1199px): the grid reflows, and the sidebar becomes a top strip below 992px.
 - [ ] Date filter presets and custom range reload the data; a reversed range shows a message.
 - [ ] Loading, empty (section without widgets) and error (stop the server, press Refresh) states show.
+
+## Development data and production
+
+* `xammer_dashboard_dev` (optional, never install in production) creates the "Executive Overview" fixtures and enables the
+  static fixtures provider through the system parameter `xammer_dashboard.development_data`.
+* Without that parameter the static provider is unavailable: it is hidden from the widget form and a widget bound to it shows
+  "This widget is not configured". Nothing falls back to fixture data.
+* Databases created by an earlier version keep their development records: `xammer_dashboard_dev` adopts them on install.
+* Errors shown to users are generic. Technical details stay in the server log.
+* `category` on a dashboard groups it in the sidebar. KPI payloads may carry `trend` and `comparison`; only send a trend when
+  a real comparison period exists.
+
+## Filters and widget width
+
+* Providers declare extra filter controls with `_get_filter_definitions` (select, toggle, search). The client shows them above
+  the section and sends the values in `filters['params']`; the provider validates them. The core only checks their shape.
+* A table payload may carry `pagination: {total, page, page_size}` to serve pages from the server, cells may be
+  `{text, tone, sub}`, a column of type `badge` renders a status pill, and `actions` renders row buttons
+  (`_record` and `_actions` on each row).
+* A widget has a `width` (automatic, sixth, quarter, third, half, full).

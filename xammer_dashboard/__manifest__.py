@@ -10,7 +10,8 @@ Foundation for company-wide dashboards on Odoo 19 Community.
 * Pluggable data providers: other modules add a provider model without changing this addon.
 * OWL client: sidebar navigation, header, date filter, KPI cards, charts (Odoo's bundled
   Chart.js), data tables, and empty/loading/error states.
-* Ships one clearly labelled sample dashboard. No department integrations.
+* Ships no dashboard data and no department integrations: dashboards come from addons that
+  provide a data provider. Development fixtures live in the optional ``xammer_dashboard_dev``.
 """,
     'version': '19.0.1.0.0',
     'category': 'Productivity',
@@ -25,9 +26,6 @@ Foundation for company-wide dashboards on Odoo 19 Community.
         'views/section_views.xml',
         'views/widget_views.xml',
         'views/menus.xml',
-        # Sample dashboard: noupdate, so it also loads on databases without demo data
-        # and can be archived or deleted by an administrator.
-        'data/sample_dashboard.xml',
     ],
     'assets': {
         'web.assets_backend': [

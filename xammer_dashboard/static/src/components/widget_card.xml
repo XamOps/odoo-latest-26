@@ -5,16 +5,20 @@
                  t-att-data-widget-id="props.widget.id">
             <header class="o_xd_card_header">
                 <h3 class="o_xd_card_title" t-esc="props.widget.name"/>
-                <span t-if="isSample" class="o_xd_badge_sample">Sample data</span>
+                <span t-if="props.widget.data?.icon and props.widget.widget_type === 'kpi'" class="o_xd_card_icon">
+                    <i t-attf-class="fa {{props.widget.data.icon}}" aria-hidden="true"/>
+                </span>
             </header>
             <div class="o_xd_card_body">
-                <XdErrorState t-if="props.widget.error" compact="true" message="props.widget.error"/>
+                <XdErrorState t-if="props.widget.error" compact="true" message="props.widget.error"
+                              title="errorTitle" icon="errorIcon"/>
                 <XdErrorState t-elif="!definition" compact="true"
                               message="'Unsupported widget type.'"/>
                 <XdEmptyState t-elif="isEmpty" compact="true" title="'No data'"
                               message="'This widget has nothing to show.'"/>
                 <t t-else="" t-component="definition.component" data="props.widget.data"
-                   title="props.widget.name"/>
+                   title="props.widget.name" params="props.params" setParams="props.setParams"
+                   reload="props.reload"/>
             </div>
         </section>
     </t>

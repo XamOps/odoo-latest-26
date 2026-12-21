@@ -1,5 +1,6 @@
 /** @odoo-module **/
 import { Component } from "@odoo/owl";
+import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { XdEmptyState, XdErrorState } from "./states";
 
@@ -11,7 +12,12 @@ import { XdEmptyState, XdErrorState } from "./states";
 export class XdWidgetCard extends Component {
     static template = "xammer_dashboard.XdWidgetCard";
     static components = { XdEmptyState, XdErrorState };
-    static props = { widget: Object };
+    static props = {
+        widget: Object,
+        params: { type: Object, optional: true },
+        setParams: { type: Function, optional: true },
+        reload: { type: Function, optional: true },
+    };
 
     get definition() {
         const widgets = registry.category("xammer_dashboard.widgets");
@@ -20,10 +26,20 @@ export class XdWidgetCard extends Component {
             : null;
     }
     get spanClass() {
+        const { width } = this.props.widget;
+        if (width && width !== "auto") {
+            return `o_xd_span_${width}`;
+        }
         return `o_xd_span_${this.definition?.span || "table"}`;
     }
-    get isSample() {
-        return Boolean(this.props.widget.data?.is_sample);
+    get errorTitle() {
+        return {
+            access: _t("Access restricted"),
+            config: _t("Not configured"),
+        }[this.props.widget.error_code] || _t("Unavailable");
+    }
+    get errorIcon() {
+        return { access: "fa-lock", config: "fa-cog" }[this.props.widget.error_code] || "fa-exclamation-triangle";
     }
     get isEmpty() {
         const { data } = this.props.widget;

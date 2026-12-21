@@ -34,6 +34,7 @@
                             <field name="section_id"/>
                             <field name="widget_type"/>
                             <field name="provider"/>
+                            <field name="width"/>
                         </group>
                         <group>
                             <field name="dashboard_id"/>

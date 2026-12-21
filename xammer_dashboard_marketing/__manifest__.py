@@ -7,6 +7,8 @@ Marketing data provider and a ready-made Marketing dashboard for ``xammer_dashbo
 
 * Reads crm.lead, utm.source, website.visitor and website.track with the ORM, as the
   current user: access rights and record rules apply.
+* Lead tracking: source (website form / website chatbot / other, from the UTM medium), CRM stage,
+  owner and next activity, with filters and row actions.
 * Marketing Dashboard group; the dashboard is visible to that group and to Dashboard
   Administrators only.
 * No external integrations (analytics, social, email platforms, automation).
@@ -21,6 +23,9 @@ Marketing data provider and a ready-made Marketing dashboard for ``xammer_dashbo
         'security/security.xml',
         'data/marketing_dashboard.xml',
     ],
+    'assets': {
+        'web.assets_tests': ['xammer_dashboard_marketing/static/tests/tours/*.js'],
+    },
     'installable': True,
     'application': False,
     'auto_install': False,

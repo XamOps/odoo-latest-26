@@ -18,7 +18,7 @@
 
     <t t-name="xammer_dashboard.XdErrorState">
         <div t-attf-class="o_xd_state o_xd_state_error {{props.compact ? 'o_xd_state_compact' : ''}}" role="alert">
-            <i class="fa fa-exclamation-triangle o_xd_state_icon" aria-hidden="true"/>
+            <i t-attf-class="fa {{props.icon or 'fa-exclamation-triangle'}} o_xd_state_icon" aria-hidden="true"/>
             <div class="o_xd_state_title" t-esc="props.title or 'Something went wrong'"/>
             <div class="o_xd_state_message" t-esc="props.message"/>
             <button t-if="props.onRetry" type="button" class="btn btn-sm btn-outline-primary mt-2"

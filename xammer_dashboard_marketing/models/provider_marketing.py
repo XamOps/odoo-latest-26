@@ -42,20 +42,27 @@ class XammerDashboardProviderMarketing(models.AbstractModel):
 
     # ------------------------------------------------------------------ contract
     @api.model
+    def _metrics(self):
+        """Widget type -> metric names. Extend in another file of this addon (or a later addon)
+        by overriding this method and adding ``_<type>_<metric>`` methods."""
+        return METRICS
+
+    @api.model
     def _validate_config(self, widget_type, config):
         error = self.env._
         unknown = set(config) - ALLOWED_KEYS
         if unknown:
             raise ValidationError(error("Unknown configuration key(s): %s.", ', '.join(sorted(unknown))))
         metric = config.get('metric')
-        if metric not in METRICS.get(widget_type, ()):
+        available = self._metrics().get(widget_type, ())
+        if metric not in available:
             raise ValidationError(error(
                 "A %(type)s widget needs a 'metric' among: %(metrics)s.",
-                type=widget_type, metrics=', '.join(METRICS.get(widget_type, ())) or '-'))
+                type=widget_type, metrics=', '.join(available) or '-'))
         if 'limit' in config:
             limit = config['limit']
-            if widget_type != 'table':
-                raise ValidationError(error("'limit' only applies to tables."))
+            if metric != 'recent_leads':
+                raise ValidationError(error("'limit' only applies to the 'recent_leads' table."))
             if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= MAX_LIMIT:
                 raise ValidationError(error("'limit' must be a whole number between 1 and %s.", MAX_LIMIT))
 
@@ -96,11 +103,20 @@ class XammerDashboardProviderMarketing(models.AbstractModel):
         return round((current - previous) / previous * 100, 1)
 
     @api.model
-    def _kpi(self, value, hint, icon, trend=None, fmt='number'):
+    def _kpi(self, value, hint, icon, trend=None, fmt='number', period=None):
         data = {'value': value, 'format': fmt, 'hint': hint, 'icon': icon}
         if trend is not None:
             data['trend'] = trend
+            if period:
+                data['comparison'] = self._comparison_label(period)
         return data
+
+    @api.model
+    def _comparison_label(self, period):
+        days = period['days']
+        if days == 1:
+            return self.env._("vs previous day")
+        return self.env._("vs previous %s days", days)
 
     @api.model
     def _bucket_date(self, value, granularity):
@@ -147,21 +163,21 @@ class XammerDashboardProviderMarketing(models.AbstractModel):
     def _kpi_leads_new(self, period, config):
         current, previous = self._count_new(period), self._count_new(period, previous=True)
         return self._kpi(current, self.env._("Created in the period"), 'fa-user-plus',
-                         self._trend(current, previous))
+                         self._trend(current, previous), period=period)
 
     @api.model
     def _kpi_leads_qualified(self, period, config):
         extra = [('type', '=', 'opportunity')]
         current, previous = self._count_new(period, extra), self._count_new(period, extra, previous=True)
         return self._kpi(current, self.env._("Created in the period, converted to opportunity"),
-                         'fa-check-circle', self._trend(current, previous))
+                         'fa-check-circle', self._trend(current, previous), period=period)
 
     @api.model
     def _kpi_leads_converted(self, period, config):
         extra = [('won_status', '=', 'won')]
         current, previous = self._count_new(period, extra), self._count_new(period, extra, previous=True)
         return self._kpi(current, self.env._("Created in the period, marked won"),
-                         'fa-trophy', self._trend(current, previous))
+                         'fa-trophy', self._trend(current, previous), period=period)
 
     @api.model
     def _kpi_conversion_rate(self, period, config):
@@ -178,7 +194,7 @@ class XammerDashboardProviderMarketing(models.AbstractModel):
         current = Visitor.search_count(self._in_period('create_date', period['start'], period['end']))
         previous = Visitor.search_count(self._in_period('create_date', period['prev_start'], period['prev_end']))
         return self._kpi(current, self.env._("New visitors tracked by Odoo Website"), 'fa-globe',
-                         self._trend(current, previous))
+                         self._trend(current, previous), period=period)
 
     @api.model
     def _kpi_website_page_views(self, period, config):
@@ -186,7 +202,7 @@ class XammerDashboardProviderMarketing(models.AbstractModel):
         current = Track.search_count(self._in_period('visit_datetime', period['start'], period['end']))
         previous = Track.search_count(self._in_period('visit_datetime', period['prev_start'], period['prev_end']))
         return self._kpi(current, self.env._("Tracked pages only"), 'fa-eye',
-                         self._trend(current, previous))
+                         self._trend(current, previous), period=period)
 
     # ------------------------------------------------------------------ charts
     @api.model

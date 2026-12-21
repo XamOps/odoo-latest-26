@@ -9,7 +9,7 @@ from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 MARCH = {'date_from': date(2025, 3, 1), 'date_to': date(2025, 3, 31)}
-EXPECTED_WIDGETS = 12
+EXPECTED_WIDGETS = 23
 
 
 @tagged('post_install', '-at_install')
@@ -254,7 +254,11 @@ class TestMarketingDashboard(TransactionCase):
     def test_provider_registered(self):
         self.assertIn(('marketing', 'Marketing (CRM and website)'),
                       self.env['xammer.dashboard.widget']._selection_provider())
-        self.assertIn('sample', self.env['xammer.dashboard.provider']._get_providers())
+        providers = self.env['xammer.dashboard.provider']._get_providers()
+        self.assertIn('marketing', providers)
+        # The static fixtures provider only exists where the development switch is on.
+        dev = self.env['ir.config_parameter'].sudo().get_param('xammer_dashboard.development_data') == 'True'
+        self.assertEqual('sample' in providers, dev)
 
 
 MARCH_ISO = {'date_from': '2025-03-01', 'date_to': '2025-03-31'}

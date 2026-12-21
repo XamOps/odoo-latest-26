@@ -38,8 +38,35 @@ The dashboard and its widgets are noupdate data: edit them in Dashboards > Confi
 
 If the CRM "Leads" feature is off, every record is an opportunity, so Qualified equals New.
 
+## Lead tracking (section "Lead Tracking")
+
+Source comes from the lead's **UTM medium**, set when the lead is created. Nothing is deduced from names or text.
+
+| Source | Medium | Set by |
+|---|---|---|
+| Website | `utm.utm_medium_website` ("Website") | `website_crm`, on every website form lead |
+| Website Chatbot | `xammer_livechat_ai.utm_medium_website_chatbot` | `xammer_livechat_ai`, on every chatbot lead (older ones are backfilled by its 19.0.1.4.0 migration) |
+| Other | anything else, including no medium | the actual medium or source name is shown under "Other" |
+
+Every card, chart and the table apply the same filters (period, source, status = CRM stage, assignee, unassigned only, search
+on name/email/phone), so they always describe the same leads. Leads are read as the user: record rules apply.
+
+| Metric | Type | Definition |
+|---|---|---|
+| tracking_total | KPI | Leads created in the selection (lost ones included) |
+| tracking_website / tracking_chatbot | KPI | Same, from that source |
+| tracking_unassigned | KPI | No salesperson (`user_id`) |
+| tracking_in_progress | KPI | Open (`won_status = pending`) and not in the first stage |
+| tracking_converted | KPI | `won_status = won` |
+| tracking_by_source / by_stage / by_assignee / over_time | charts | Same selection |
+| tracking_leads | table | 20 per page: name, email, phone, source, created, stage, salesperson, next activity, actions |
+
+Row actions: open the CRM lead, open its activities, assign (only offered when the user may write the lead; the assignment is a
+standard ORM write, so CRM rights decide).
+
 ## Not available yet
 
+* Leads created by the chatbot before 19.0.1.4.0 that have no conversation link or AI flag stay under "Other".
 * Email marketing (sent, opened, clicked): `mass_mailing` is not installed.
 * Google Analytics, Search Console, LinkedIn and other social, external email platforms, marketing automation,
   campaign attribution: planned for later phases.

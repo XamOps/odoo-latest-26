@@ -50,6 +50,7 @@
                                             <field name="name"/>
                                             <field name="widget_type"/>
                                             <field name="provider"/>
+                                            <field name="width"/>
                                         </group>
                                         <group>
                                             <field name="sequence"/>

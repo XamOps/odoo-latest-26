@@ -2,6 +2,7 @@
 import { loadBundle } from "@web/core/assets";
 import { _t } from "@web/core/l10n/translation";
 import { formatFloat, formatInteger } from "@web/views/fields/formatters";
+import { deserializeDateTime, formatDate, formatDateTime } from "@web/core/l10n/dates";
 
 const { DateTime } = luxon;
 
@@ -66,4 +67,46 @@ export async function loadChartLib() {
         await loadBundle("web.chartjs_lib");
     }
     return Boolean(window.Chart);
+}
+
+/** "1 Dec 2026 - 31 Dec 2026" in the user's date format. */
+export function formatPeriod(dateFrom, dateTo) {
+    if (!dateFrom || !dateTo) {
+        return "";
+    }
+    const [from, to] = [dateFrom, dateTo].map((iso) => DateTime.fromISO(iso));
+    return from.equals(to) ? formatDate(from) : `${formatDate(from)} - ${formatDate(to)}`;
+}
+
+/** Server UTC timestamp -> short local time ("2:32 PM") and full local date-time for tooltips. */
+export function formatUpdated(serverDatetime) {
+    if (!serverDatetime) {
+        return { short: "", full: "" };
+    }
+    const value = deserializeDateTime(serverDatetime);
+    return { short: value.toLocaleString(DateTime.TIME_SIMPLE), full: formatDateTime(value) };
+}
+
+/**
+ * Message safe to show to an ordinary user. Technical details (model names, record ids,
+ * tracebacks) never reach the screen. Our own UserError messages are written for users.
+ */
+export function friendlyError(error) {
+    const name = error?.data?.name || error?.exceptionName || "";
+    if (name.endsWith("AccessError")) {
+        return {
+            code: "access",
+            message: _t("You don't have permission to view this dashboard."),
+        };
+    }
+    if (name.endsWith("UserError") || name.endsWith("ValidationError")) {
+        const message = error.data?.message || error.data?.arguments?.[0];
+        if (message) {
+            return { code: "error", message };
+        }
+    }
+    return {
+        code: "error",
+        message: _t("The dashboard could not be loaded. Please try again, or contact your administrator."),
+    };
 }

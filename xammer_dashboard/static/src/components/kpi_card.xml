@@ -2,19 +2,16 @@
 <templates xml:space="preserve">
     <t t-name="xammer_dashboard.XdKpiCard">
         <div class="o_xd_kpi">
-            <span t-if="props.data.icon" class="o_xd_kpi_icon">
-                <i t-attf-class="fa {{props.data.icon}}" aria-hidden="true"/>
-            </span>
-            <div class="o_xd_kpi_body">
-                <div class="o_xd_kpi_value" t-esc="display"/>
-                <div class="o_xd_kpi_meta">
-                    <span t-if="hasTrend" t-attf-class="o_xd_trend o_xd_trend_{{trendDirection}}">
-                        <i t-attf-class="fa {{trendIcon}}" aria-hidden="true"/>
-                        <t t-esc="trendText"/>
-                    </span>
-                    <span t-if="props.data.hint" class="o_xd_kpi_hint" t-esc="props.data.hint"/>
-                </div>
+            <div class="o_xd_kpi_value" t-esc="display"/>
+            <div class="o_xd_kpi_meta">
+                <span t-if="hasTrend" t-attf-class="o_xd_trend o_xd_trend_{{trendDirection}}">
+                    <i t-attf-class="fa {{trendIcon}}" aria-hidden="true"/>
+                    <t t-esc="trendText"/>
+                </span>
+                <span t-if="hasTrend and props.data.comparison" class="o_xd_kpi_comparison"
+                      t-esc="props.data.comparison"/>
             </div>
+            <div t-if="props.data.hint" class="o_xd_kpi_hint" t-esc="props.data.hint"/>
         </div>
     </t>
 </templates>
