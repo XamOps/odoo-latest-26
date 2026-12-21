@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="layout_favicon" inherit_id="web.layout" name="Xammer favicon">
+        <xpath expr="//link[@rel='shortcut icon']" position="attributes">
+            <attribute name="t-att-href">x_icon or '/xammer_branding/static/img/favicon.ico'</attribute>
+        </xpath>
+    </template>
+</odoo>
