@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <!-- Routing: asks the server (as the calling user) for the dashboard they are authorized for,
+         or the native Odoo dashboards, and opens it. -->
+    <record id="action_dashboards_landing" model="ir.actions.client">
+        <field name="name">Dashboards</field>
+        <field name="tag">xammer_dashboard_home.landing</field>
+    </record>
+
+    <!-- The existing Dashboards application icon now opens the routing action. -->
+    <record id="spreadsheet_dashboard.spreadsheet_dashboard_menu_root" model="ir.ui.menu">
+        <field name="action" eval="'ir.actions.client,%s' % ref('action_dashboards_landing')"/>
+    </record>
+
+    <!-- Same app: Xammer entries next to the native "Dashboards" entry, which stays. -->
+    <menuitem id="menu_department_dashboards" name="Department Dashboards" sequence="0"
+              parent="spreadsheet_dashboard.spreadsheet_dashboard_menu_root"
+              action="xammer_dashboard.xammer_dashboard_client_action"
+              groups="xammer_dashboard.group_dashboard_user"/>
+    <menuitem id="menu_xammer_config_dashboards" name="Department Dashboards" sequence="20"
+              parent="spreadsheet_dashboard.spreadsheet_dashboard_menu_configuration"
+              action="xammer_dashboard.xammer_dashboard_action_config"
+              groups="xammer_dashboard.group_dashboard_admin"/>
+    <menuitem id="menu_xammer_config_sections" name="Dashboard Sections" sequence="30"
+              parent="spreadsheet_dashboard.spreadsheet_dashboard_menu_configuration"
+              action="xammer_dashboard.xammer_dashboard_section_action"
+              groups="xammer_dashboard.group_dashboard_admin"/>
+    <menuitem id="menu_xammer_config_widgets" name="Dashboard Widgets" sequence="40"
+              parent="spreadsheet_dashboard.spreadsheet_dashboard_menu_configuration"
+              action="xammer_dashboard.xammer_dashboard_widget_action"
+              groups="xammer_dashboard.group_dashboard_admin"/>
+
+    <!-- No second application icon: hide the framework's own app menu. Its actions are reused above. -->
+    <record id="xammer_dashboard.menu_xammer_dashboard_root" model="ir.ui.menu">
+        <field name="active" eval="False"/>
+    </record>
+</odoo>

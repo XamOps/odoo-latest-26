@@ -17,7 +17,11 @@ import "./data_table";
 
 const COLLAPSE_KEY = "xammer_dashboard.nav_collapsed";
 
-/** Client action `xammer_dashboard.main`. All data and access control come from the server. */
+/**
+ * Client action `xammer_dashboard.main`. All data and access control come from the server.
+ * A routing action may pass `params.dashboard_id`. It is only a preference: the dashboard must be
+ * one the server returns for this user, otherwise the first authorized dashboard is shown.
+ */
 export class XammerDashboard extends Component {
     static template = "xammer_dashboard.Dashboard";
     static components = { XdNav, XdHeader, XdDateFilter, XdFilterBar, XdWidgetCard, XdEmptyState, XdErrorState, XdLoadingState };
@@ -30,7 +34,7 @@ export class XammerDashboard extends Component {
             loading: true, // navigation
             error: null,
             dashboards: [],
-            dashboardId: false,
+            dashboardId: this.props.action?.params?.dashboard_id || false,
             sectionId: false,
             section: null,
             sectionLoading: false,
