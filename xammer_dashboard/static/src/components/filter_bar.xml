@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_dashboard.XdFilterBar">
+        <div class="o_xd_filters" role="search">
+            <t t-foreach="props.definitions" t-as="definition" t-key="definition.name">
+                <div t-if="definition.type === 'search'" class="o_xd_filter o_xd_filter_search">
+                    <i class="fa fa-search" aria-hidden="true"/>
+                    <input type="search" class="form-control form-control-sm"
+                           t-attf-name="filter_{{definition.name}}"
+                           t-att-placeholder="definition.placeholder" t-att-aria-label="definition.label"
+                           t-att-value="value(definition)" t-on-input="(ev) => this.onSearch(definition, ev)"/>
+                </div>
+                <div t-elif="definition.type === 'select'" class="o_xd_filter">
+                    <select class="form-select form-select-sm" t-attf-name="filter_{{definition.name}}"
+                            t-att-aria-label="definition.label"
+                            t-on-change="(ev) => this.onSelect(definition, ev)">
+                        <option value="" t-esc="definition.all_label or definition.label"/>
+                        <option t-foreach="definition.options" t-as="option" t-key="option.value"
+                                t-att-value="option.value" t-att-selected="option.value === value(definition)"
+                                t-esc="option.label"/>
+                    </select>
+                </div>
+                <label t-elif="definition.type === 'toggle'" class="o_xd_filter o_xd_filter_toggle form-check">
+                    <input type="checkbox" class="form-check-input" t-attf-name="filter_{{definition.name}}"
+                           t-att-checked="value(definition) === true"
+                           t-on-change="(ev) => this.onToggle(definition, ev)"/>
+                    <span class="form-check-label" t-esc="definition.label"/>
+                </label>
+            </t>
+            <button t-if="hasActiveFilters" type="button" class="btn btn-sm btn-link o_xd_filters_reset"
+                    t-on-click="props.onReset">Clear filters</button>
+        </div>
+    </t>
+</templates>

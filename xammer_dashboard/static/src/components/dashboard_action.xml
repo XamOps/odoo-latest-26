@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_dashboard.Dashboard">
+        <div class="o_xd">
+            <XdLoadingState t-if="state.loading and !state.dashboards.length" label="'Loading dashboards…'"/>
+            <XdErrorState t-elif="state.error" message="state.error" onRetry="() => this.refresh()"/>
+            <XdEmptyState t-elif="!state.dashboards.length" icon="'fa-tachometer'"
+                          title="'No dashboard available'"
+                          message="'No dashboard has been shared with you yet. Ask a Dashboard Administrator to authorize one of your groups.'"/>
+            <t t-else="">
+                <XdNav dashboards="state.dashboards" dashboardId="state.dashboardId"
+                       sectionId="state.sectionId" collapsed="state.collapsed"
+                       onSelect.bind="onSelect" onToggle.bind="toggleNav"/>
+                <main class="o_xd_main">
+                    <XdHeader title="title" subtitle="subtitle" description="description"
+                              period="periodLabel" updated="updated"
+                              loading="state.sectionLoading" onRefresh.bind="refresh">
+                        <XdDateFilter period="state.period" dateFrom="state.dateFrom" dateTo="state.dateTo"
+                                      onChange.bind="onFilterChange"/>
+                    </XdHeader>
+                    <div class="o_xd_content">
+                        <XdFilterBar t-if="state.section and state.section.filters.length"
+                                     definitions="state.section.filters" params="state.params"
+                                     onChange.bind="onFilterValue" onReset.bind="resetParams"/>
+                        <XdEmptyState t-if="!state.sectionId" icon="'fa-columns'" title="'No section'"
+                                      message="'This dashboard has no active section yet.'"/>
+                        <XdErrorState t-elif="state.sectionError" message="state.sectionError.message"
+                                      icon="state.sectionError.code === 'access' ? 'fa-lock' : undefined"
+                                      title="state.sectionError.code === 'access' ? 'Access restricted' : undefined"
+                                      onRetry="state.sectionError.code === 'access' ? undefined : () => this.loadSection()"/>
+                        <XdLoadingState t-elif="!state.section" label="'Loading section…'"/>
+                        <XdEmptyState t-elif="!state.section.widgets.length" icon="'fa-th-large'"
+                                      title="'No widget'"
+                                      message="'This section has no active widget yet.'"/>
+                        <div t-else="" t-attf-class="o_xd_grid {{state.sectionLoading ? 'o_xd_stale' : ''}}">
+                            <XdWidgetCard t-foreach="state.section.widgets" t-as="widget" t-key="widget.id"
+                                          widget="widget" params="state.params"
+                                          setParams.bind="onParamsChange" reload.bind="loadSection"/>
+                        </div>
+                    </div>
+                </main>
+            </t>
+        </div>
+    </t>
+</templates>

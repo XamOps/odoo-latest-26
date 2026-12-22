@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="xammer_dashboard_client_action" model="ir.actions.client">
+        <field name="name">Dashboards</field>
+        <field name="tag">xammer_dashboard.main</field>
+    </record>
+
+    <menuitem id="menu_xammer_dashboard_root" name="Dashboards" sequence="5"
+              web_icon="xammer_dashboard,static/description/icon.svg"
+              groups="xammer_dashboard.group_dashboard_user"/>
+    <menuitem id="menu_xammer_dashboard_view" name="Dashboards" sequence="10"
+              parent="menu_xammer_dashboard_root"
+              action="xammer_dashboard_client_action"/>
+    <menuitem id="menu_xammer_dashboard_config" name="Configuration" sequence="90"
+              parent="menu_xammer_dashboard_root"
+              groups="xammer_dashboard.group_dashboard_admin"/>
+    <menuitem id="menu_xammer_dashboard_config_dashboards" name="Dashboards" sequence="10"
+              parent="menu_xammer_dashboard_config" action="xammer_dashboard_action_config"/>
+    <menuitem id="menu_xammer_dashboard_config_sections" name="Sections" sequence="20"
+              parent="menu_xammer_dashboard_config" action="xammer_dashboard_section_action"/>
+    <menuitem id="menu_xammer_dashboard_config_widgets" name="Widgets" sequence="30"
+              parent="menu_xammer_dashboard_config" action="xammer_dashboard_widget_action"/>
+</odoo>

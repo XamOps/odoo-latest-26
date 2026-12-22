@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_access_error.AccessErrorDialog">
+        <Dialog title="title" size="'md'" contentClass="'o_error_dialog o_xammer_access_error'">
+            <div role="alert">
+                <p>You don't have permission to view this content.</p>
+                <p class="text-muted">If you believe this is a mistake, please contact your administrator.</p>
+            </div>
+            <div t-if="canSeeDetails" class="o_xammer_access_error_details">
+                <button type="button" class="btn btn-link p-0" t-on-click="toggleDetails">
+                    <t t-if="state.showDetails">Hide technical details</t>
+                    <t t-else="">Show technical details</t>
+                </button>
+                <p t-if="state.showDetails" class="text-prewrap small mt-2" t-esc="message"/>
+            </div>
+            <t t-set-slot="footer">
+                <button class="btn btn-primary o-default-button" t-on-click="props.close">Close</button>
+            </t>
+        </Dialog>
+    </t>
+</templates>

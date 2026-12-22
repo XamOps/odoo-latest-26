@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <template id="layout_favicon" inherit_id="web.layout" name="Xammer favicon">
+        <!-- ICO/PNG fallback: black X on a transparent background. -->
+        <xpath expr="//link[@rel='shortcut icon']" position="attributes">
+            <attribute name="t-att-href">x_icon or '/xammer_branding/static/img/favicon.ico'</attribute>
+        </xpath>
+        <!-- Modern browsers take this one: the same X, black on light tabs and white on dark tabs.
+             Pages that set their own icon (website pages) keep it. -->
+        <xpath expr="//link[@rel='shortcut icon']" position="after">
+            <link t-if="not x_icon" rel="icon" type="image/svg+xml" href="/xammer_branding/static/img/favicon.svg"/>
+        </xpath>
+    </template>
+</odoo>

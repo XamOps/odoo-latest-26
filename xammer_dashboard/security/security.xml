@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="res_groups_privilege_xammer_dashboard" model="res.groups.privilege">
+        <field name="name">Xammer Dashboard</field>
+        <field name="sequence">60</field>
+        <field name="category_id" ref="base.module_category_productivity"/>
+    </record>
+
+    <record id="group_dashboard_user" model="res.groups">
+        <field name="name">Dashboard User</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_xammer_dashboard"/>
+        <field name="implied_ids" eval="[(4, ref('base.group_user'))]"/>
+        <field name="comment">Can open the dashboards assigned to their groups.</field>
+    </record>
+
+    <record id="group_dashboard_admin" model="res.groups">
+        <field name="name">Dashboard Administrator</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_xammer_dashboard"/>
+        <field name="implied_ids" eval="[(4, ref('group_dashboard_user'))]"/>
+        <field name="user_ids" eval="[(4, ref('base.user_root')), (4, ref('base.user_admin'))]"/>
+        <field name="comment">Can create and configure dashboards, sections and widgets.</field>
+    </record>
+
+    <data noupdate="1">
+        <!-- Dashboard Users read only what their groups authorize. A dashboard with no
+             authorized group is visible to administrators only. -->
+        <record id="rule_dashboard_user" model="ir.rule">
+            <field name="name">Dashboard: authorized groups</field>
+            <field name="model_id" ref="model_xammer_dashboard"/>
+            <field name="groups" eval="[(4, ref('group_dashboard_user'))]"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">[('group_ids', 'in', user.all_group_ids.ids)]</field>
+        </record>
+        <record id="rule_dashboard_section_user" model="ir.rule">
+            <field name="name">Dashboard section: authorized groups</field>
+            <field name="model_id" ref="model_xammer_dashboard_section"/>
+            <field name="groups" eval="[(4, ref('group_dashboard_user'))]"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">[('dashboard_id.group_ids', 'in', user.all_group_ids.ids)]</field>
+        </record>
+        <record id="rule_dashboard_widget_user" model="ir.rule">
+            <field name="name">Dashboard widget: authorized groups</field>
+            <field name="model_id" ref="model_xammer_dashboard_widget"/>
+            <field name="groups" eval="[(4, ref('group_dashboard_user'))]"/>
+            <field name="perm_create" eval="False"/>
+            <field name="perm_write" eval="False"/>
+            <field name="perm_unlink" eval="False"/>
+            <field name="domain_force">[('section_id.dashboard_id.group_ids', 'in', user.all_group_ids.ids)]</field>
+        </record>
+
+        <!-- Rules of different groups are OR-ed: administrators see everything. -->
+        <record id="rule_dashboard_admin" model="ir.rule">
+            <field name="name">Dashboard: administrators</field>
+            <field name="model_id" ref="model_xammer_dashboard"/>
+            <field name="groups" eval="[(4, ref('group_dashboard_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="rule_dashboard_section_admin" model="ir.rule">
+            <field name="name">Dashboard section: administrators</field>
+            <field name="model_id" ref="model_xammer_dashboard_section"/>
+            <field name="groups" eval="[(4, ref('group_dashboard_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+        <record id="rule_dashboard_widget_admin" model="ir.rule">
+            <field name="name">Dashboard widget: administrators</field>
+            <field name="model_id" ref="model_xammer_dashboard_widget"/>
+            <field name="groups" eval="[(4, ref('group_dashboard_admin'))]"/>
+            <field name="domain_force">[(1, '=', 1)]</field>
+        </record>
+    </data>
+</odoo>

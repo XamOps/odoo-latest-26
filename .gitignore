@@ -23,3 +23,6 @@ __pycache__/
 *.dump
 *.tgz
 docs/
+
+# Development-only dashboard fixtures: never committed, never deployed
+xammer_dashboard_dev/

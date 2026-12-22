@@ -1,0 +1,7 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_xammer_dashboard_user,xammer.dashboard user,model_xammer_dashboard,group_dashboard_user,1,0,0,0
+access_xammer_dashboard_admin,xammer.dashboard admin,model_xammer_dashboard,group_dashboard_admin,1,1,1,1
+access_xammer_dashboard_section_user,xammer.dashboard.section user,model_xammer_dashboard_section,group_dashboard_user,1,0,0,0
+access_xammer_dashboard_section_admin,xammer.dashboard.section admin,model_xammer_dashboard_section,group_dashboard_admin,1,1,1,1
+access_xammer_dashboard_widget_user,xammer.dashboard.widget user,model_xammer_dashboard_widget,group_dashboard_user,1,0,0,0
+access_xammer_dashboard_widget_admin,xammer.dashboard.widget admin,model_xammer_dashboard_widget,group_dashboard_admin,1,1,1,1

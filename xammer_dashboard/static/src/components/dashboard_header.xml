@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="xammer_dashboard.XdHeader">
+        <header class="o_xd_header">
+            <div class="o_xd_header_titles">
+                <div class="o_xd_crumb" t-if="props.subtitle" t-esc="props.subtitle"/>
+                <h1 class="o_xd_title" t-esc="props.title"/>
+                <p class="o_xd_description" t-if="props.description" t-esc="props.description"/>
+            </div>
+            <div class="o_xd_header_side">
+                <div class="o_xd_header_tools">
+                    <t t-slot="default"/>
+                    <button t-if="props.onRefresh" type="button" class="btn btn-sm btn-light o_xd_refresh"
+                            title="Refresh" aria-label="Refresh"
+                            t-att-disabled="props.loading" t-on-click="props.onRefresh">
+                        <i t-attf-class="fa fa-refresh {{props.loading ? 'fa-spin' : ''}}" aria-hidden="true"/>
+                        <span class="o_xd_refresh_label">Refresh</span>
+                    </button>
+                </div>
+                <div class="o_xd_header_meta">
+                    <span t-if="props.period" class="o_xd_period_label" t-esc="props.period"/>
+                    <span t-if="props.updated and props.updated.short" class="o_xd_updated"
+                          t-att-title="props.updated.full">
+                        Updated <t t-esc="props.updated.short"/>
+                    </span>
+                </div>
+            </div>
+        </header>
+    </t>
+</templates>

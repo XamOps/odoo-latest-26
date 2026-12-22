@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 {
     'name': 'Xammer AI Live Chat',
-    'version': '19.0.1.3.1',
+    'version': '19.0.1.4.0',
     'category': 'Website/Live Chat',
     'summary': 'AI answers (Google Gemini) inside the native Live Chat chatbot, with contact capture, CRM leads and limits',
     'description': """
@@ -29,6 +29,7 @@ scripts of Odoo Community.
         'security/security.xml',
         'security/ir.model.access.csv',
         'data/xammer_ai_data.xml',
+        'data/utm_data.xml',
         'data/xammer_appearance_data.xml',
         'views/xammer_ai_profile_views.xml',
         'views/xammer_ai_turn_views.xml',

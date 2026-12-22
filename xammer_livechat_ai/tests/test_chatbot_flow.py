@@ -290,3 +290,12 @@ class TestChatbotFlow(XammerLivechatCase):
         self.trigger(channel)
         self.assertEqual(len(self.provider.calls), 0)
         self.assertFalse(self.turns(channel))
+    def test_chatbot_lead_has_chatbot_medium(self):
+        """Source tracking: the lead carries the Website Chatbot medium, set at creation."""
+        self.provider.handler = lambda text: {'wants_contact': True}
+        channel = self.start_session()
+        self.say(channel, 'I want a quote')
+        self.complete_contact(channel)
+        lead = self.env['crm.lead'].sudo().search([('origin_channel_id', '=', channel.id)])
+        self.assertEqual(lead.medium_id, self.env.ref('xammer_livechat_ai.utm_medium_website_chatbot'))
+        self.assertNotEqual(lead.medium_id, self.env.ref('utm.utm_medium_website'))
