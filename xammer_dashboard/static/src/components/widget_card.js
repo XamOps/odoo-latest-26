@@ -2,6 +2,8 @@
 import { Component } from "@odoo/owl";
 import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
+import { useService } from "@web/core/utils/hooks";
+import { recordsAction } from "../core/utils";
 import { XdEmptyState, XdErrorState } from "./states";
 
 /**
@@ -18,6 +20,29 @@ export class XdWidgetCard extends Component {
         setParams: { type: Function, optional: true },
         reload: { type: Function, optional: true },
     };
+
+    setup() {
+        this.action = useService("action");
+    }
+
+    /** KPI cards open the records they count, when the provider sends them. */
+    get recordsLink() {
+        const { widget_type, data, error } = this.props.widget;
+        return widget_type === "kpi" && !error && data?.records ? data.records : null;
+    }
+
+    openRecords() {
+        if (this.recordsLink) {
+            return this.action.doAction(recordsAction(this.recordsLink));
+        }
+    }
+
+    onKeydown(ev) {
+        if (this.recordsLink && (ev.key === "Enter" || ev.key === " ")) {
+            ev.preventDefault();
+            this.openRecords();
+        }
+    }
 
     get definition() {
         const widgets = registry.category("xammer_dashboard.widgets");

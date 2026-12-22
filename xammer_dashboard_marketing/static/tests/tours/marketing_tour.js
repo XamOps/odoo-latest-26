@@ -43,9 +43,9 @@ registry.category("web_tour.tours").add("xammer_marketing_dashboard_tour", {
         },
         {
             content: "The default period (this month) has no lead from 2020",
-            trigger: ".o_xd_widget_kpi .o_xd_card_title:contains('New leads')",
+            trigger: ".o_xd_widget_kpi .o_xd_card_title:contains('New Marketing Leads')",
             run() {
-                check(kpiValue("New leads") === "0", "New leads is 0 this month, got " + kpiValue("New leads"));
+                check(kpiValue("New Marketing Leads") === "0", "New Marketing Leads is 0 this month, got " + kpiValue("New Marketing Leads"));
                 check([...document.querySelectorAll(".o_xd_nav_category_title")].some((t) =>
                           t.textContent.includes("Marketing")), "Marketing category in the sidebar");
             },
@@ -75,8 +75,8 @@ registry.category("web_tour.tours").add("xammer_marketing_dashboard_tour", {
             trigger: ".o_xd_period_label:contains('2020')",
             async run() {
                 // The label changes at once; the data follows after the server answers.
-                await waitUntil(() => kpiValue("New leads") === "1",
-                                "New leads is 1 in January 2020, got " + kpiValue("New leads"));
+                await waitUntil(() => kpiValue("New Marketing Leads") === "1",
+                                "New Marketing Leads is 1 in January 2020, got " + kpiValue("New Marketing Leads"));
                 check(document.querySelector(".o_xd_period_label").textContent.includes("2020"), "period label");
             },
         },
@@ -114,17 +114,39 @@ registry.category("web_tour.tours").add("xammer_marketing_tracking_tour", {
             },
         },
         {
-            content: "Lead Tracking is the first section: six KPI cards and the paginated table",
+            content: "Overview is the first section and the landing page; Website is marked Coming soon",
+            trigger: ".o_xd_nav_section.active",
+            run() {
+                const sections = [...document.querySelectorAll(".o_xd_nav_section")].map((b) => b.textContent.trim());
+                check(sections[0] === "Overview", "first section: " + sections[0]);
+                check(document.querySelector(".o_xd_nav_section.active").textContent.trim() === "Overview",
+                      "Overview opens first");
+                const website = [...document.querySelectorAll(".o_xd_nav_section")].find((b) =>
+                    b.textContent.includes("Website"));
+                check(website && website.querySelector(".o_xd_badge_soon"), "Website has a Coming soon badge");
+            },
+        },
+        {
+            content: "Open Lead Tracking",
+            trigger: ".o_xd_nav_section",
+            run() {
+                [...document.querySelectorAll(".o_xd_nav_section")]
+                    .find((b) => b.textContent.trim() === "Lead Tracking")
+                    .click();
+            },
+        },
+        {
+            content: "Lead Tracking: six KPI cards and the paginated table",
             trigger: ".o_xd_widget_table .o_xd_pager_text:contains('1-20 / 26')",
             run() {
                 check(document.querySelector(".o_xd_title").textContent === "Lead Tracking", "section title");
                 check(document.querySelectorAll(".o_xd_widget_kpi").length === 6, "6 KPI cards");
-                check(kpiValue("Total Marketing Leads") === "26", "total from CRM, got " + kpiValue("Total Marketing Leads"));
+                check(kpiValue("Marketing Leads") === "26", "total from CRM, got " + kpiValue("Marketing Leads"));
                 check(kpiValue("Website Leads") === "25", "website leads, got " + kpiValue("Website Leads"));
                 check(kpiValue("Website Chatbot Leads") === "1", "chatbot leads, got " + kpiValue("Website Chatbot Leads"));
                 check(rows().length === 20, "20 rows on the first page");
                 const headers = [...document.querySelectorAll(".o_xd_widget_table thead th")].map((th) => th.textContent.trim());
-                check(headers.join("|") === "Lead Name|Email|Phone|Lead Source|Created Date|Status|Assigned To|Next Activity|Actions",
+                check(headers.join("|") === "Lead Name|Email|Phone|Lead Source|Created Date|CRM Status|Assigned To|Next Activity|Actions",
                       "columns, got " + headers.join("|"));
                 check(document.querySelectorAll(".o_xd_filters select").length === 3, "source, status and assignee filters");
             },
@@ -173,7 +195,10 @@ registry.category("web_tour.tours").add("xammer_marketing_tracking_tour", {
             content: "Filter by source: website chatbot",
             trigger: "select[name=filter_source]",
             run() {
-                change("select[name=filter_source]", "chatbot");
+                const option = [...document.querySelectorAll("select[name=filter_source] option")].find(
+                    (o) => o.textContent.trim() === "Website Chatbot");
+                check(option, "Website Chatbot is a Marketing source option");
+                change("select[name=filter_source]", option.value);
             },
         },
         {
@@ -182,7 +207,7 @@ registry.category("web_tour.tours").add("xammer_marketing_tracking_tour", {
             run() {
                 check(rows().length === 1, "one chatbot lead");
                 check(rows()[0].textContent.includes("Website Chatbot"), "source column says Website Chatbot");
-                check(kpiValue("Total Marketing Leads") === "1", "total follows the filter");
+                check(kpiValue("Marketing Leads") === "1", "total follows the filter");
                 check(kpiValue("Website Leads") === "0", "website leads follow the filter");
                 check(document.querySelector(".o_xd_filters_reset"), "a clear filters button");
             },
@@ -263,6 +288,15 @@ registry.category("web_tour.tours").add("xammer_marketing_tracking_tour", {
             run() {
                 [...document.querySelectorAll(".o_xd_nav_dashboard")]
                     .find((b) => b.textContent.trim() === "Marketing")
+                    .click();
+            },
+        },
+        {
+            content: "Back to Lead Tracking",
+            trigger: ".o_xd_nav_section",
+            run() {
+                [...document.querySelectorAll(".o_xd_nav_section")]
+                    .find((b) => b.textContent.trim() === "Lead Tracking")
                     .click();
             },
         },

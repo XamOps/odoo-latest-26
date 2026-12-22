@@ -1,15 +1,11 @@
 # -*- coding: utf-8 -*-
-"""Lead tracking metrics of the Marketing provider: where leads come from, their CRM stage,
-their owner and their next follow-up.
+"""Lead tracking metrics of the Marketing provider: where Marketing leads come from, their CRM
+stage, their owner and their next follow-up.
 
-Source tracking uses the UTM *medium* of the lead, which the lead creation workflows set:
-
-* ``utm.utm_medium_website``: set by ``website_crm`` on every lead created by a website form.
-* ``xammer_livechat_ai.utm_medium_website_chatbot``: set by the Xammer chatbot on its leads.
-* Anything else is "Other". Nothing is deduced from names, descriptions or text.
-
-Every metric below applies the same filters (period, source, stage, assignee, unassigned, search),
-so the cards, charts and table always describe the same selection of leads.
+Every metric starts from the same Marketing lead rule as the rest of the provider
+(``_marketing_domain``: the lead's UTM medium is flagged as a Marketing source), then applies the
+same filters (period, source, stage, assignee, unassigned, search). So the cards, charts and the
+table always describe the same leads, and they match the Overview for the same period.
 """
 from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
@@ -24,7 +20,8 @@ TRACKING_METRICS = {
     'table': ('tracking_leads',),
 }
 TRACKING_FILTERS = ('source', 'stage_id', 'user_id', 'unassigned', 'q', 'page')
-SOURCES = ('website', 'chatbot', 'other')
+# Mediums the "Website Leads" and "Website Chatbot Leads" cards count. They still have to be
+# flagged as Marketing sources to count at all.
 MEDIUM_XMLIDS = {
     'website': 'utm.utm_medium_website',
     'chatbot': 'xammer_livechat_ai.utm_medium_website_chatbot',
@@ -67,7 +64,8 @@ class XammerDashboardProviderMarketingTracking(models.AbstractModel):
 
         params = {}
         if raw.get('source') is not None:
-            if raw['source'] not in SOURCES:
+            # Only a configured Marketing source can be selected.
+            if whole(raw['source']) not in self._marketing_medium_ids():
                 raise UserError(error)
             params['source'] = raw['source']
         if raw.get('stage_id') is not None:
@@ -94,20 +92,17 @@ class XammerDashboardProviderMarketingTracking(models.AbstractModel):
             self._check_marketing_access()
         except AccessError:
             return []
-        mediums = self._source_mediums()
-        sources = [{'value': 'website', 'label': self.env._("Website")}]
-        if mediums['chatbot']:
-            sources.append({'value': 'chatbot', 'label': self.env._("Website Chatbot")})
-        sources.append({'value': 'other', 'label': self.env._("Other")})
+        mediums = self.env['utm.medium'].sudo().browse(self._marketing_medium_ids()).sorted('name')
         stages = self.env['crm.stage'].search([], order='sequence, id')
-        owners = self._leads()._read_group([('user_id', '!=', False)], ['user_id'], ['__count'],
-                                           order='user_id', limit=ASSIGNEE_OPTIONS)
+        owners = self._leads()._read_group(self._marketing_leads([('user_id', '!=', False)]), ['user_id'],
+                                           ['__count'], order='user_id', limit=ASSIGNEE_OPTIONS)
         return [
             {'name': 'q', 'type': 'search', 'label': self.env._("Search"),
              'placeholder': self.env._("Search name, email or phone")},
-            {'name': 'source', 'type': 'select', 'label': self.env._("Source"),
-             'all_label': self.env._("All sources"), 'options': sources},
-            {'name': 'stage_id', 'type': 'select', 'label': self.env._("Status"),
+            {'name': 'source', 'type': 'select', 'label': self.env._("Marketing source"),
+             'all_label': self.env._("All Marketing sources"),
+             'options': [{'value': medium.id, 'label': medium.name} for medium in mediums]},
+            {'name': 'stage_id', 'type': 'select', 'label': self.env._("CRM status"),
              'all_label': self.env._("All statuses"),
              'options': [{'value': stage.id, 'label': stage.name} for stage in stages]},
             {'name': 'user_id', 'type': 'select', 'label': self.env._("Assigned to"),
@@ -125,21 +120,15 @@ class XammerDashboardProviderMarketingTracking(models.AbstractModel):
                 for key, xmlid in MEDIUM_XMLIDS.items()}
 
     @api.model
-    def _source_domain(self, source):
-        mediums = self._source_mediums()
-        if source in ('website', 'chatbot'):
-            return [('medium_id', '=', mediums[source])] if mediums[source] else [('id', '=', 0)]
-        known = [medium for medium in mediums.values() if medium]
-        return ['|', ('medium_id', '=', False), ('medium_id', 'not in', known)] if known else []
-
-    @api.model
     def _tracking_base(self, params, source=None):
-        """Domain of every filter except the period. ``source`` adds a fixed source on top."""
-        domain = []
+        """Marketing leads with every filter except the period. ``source`` (website | chatbot) adds a
+        fixed medium on top, for the per-source cards."""
+        domain = self._marketing_leads()
         if params.get('source'):
-            domain += self._source_domain(params['source'])
+            domain.append(('medium_id', '=', params['source']))
         if source:
-            domain += self._source_domain(source)
+            medium = self._source_mediums()[source]
+            domain.append(('medium_id', '=', medium) if medium else ('id', '=', 0))
         if params.get('stage_id'):
             domain.append(('stage_id', '=', params['stage_id']))
         if params.get('unassigned'):
@@ -153,12 +142,7 @@ class XammerDashboardProviderMarketingTracking(models.AbstractModel):
 
     @api.model
     def _tracking_domain(self, period, params, source=None, extra=None, previous=False):
-        start, end = (period['prev_start'], period['prev_end']) if previous else (period['start'], period['end'])
-        return self._in_period('create_date', start, end) + self._tracking_base(params, source) + (extra or [])
-
-    @api.model
-    def _first_stage(self):
-        return self.env['crm.stage'].search([], order='sequence, id', limit=1)
+        return self._period_domain(period, previous) + self._tracking_base(params, source) + (extra or [])
 
     # ------------------------------------------------------------------ dispatch
     @api.model
@@ -173,96 +157,95 @@ class XammerDashboardProviderMarketingTracking(models.AbstractModel):
 
     # ------------------------------------------------------------------ KPI cards
     @api.model
-    def _tracking_count_kpi(self, period, params, hint, icon, source=None, extra=None, trend=True):
+    def _tracking_count_kpi(self, period, params, name, hint, icon, source=None, extra=None, trend=True):
         Lead = self._leads()
-        current = Lead.search_count(self._tracking_domain(period, params, source, extra))
+        domain = self._tracking_domain(period, params, source, extra)
+        current = Lead.search_count(domain)
         change = None
         if trend:
             previous = Lead.search_count(self._tracking_domain(period, params, source, extra, previous=True))
             change = self._trend(current, previous)
-        return self._kpi(current, hint, icon, change, period=period)
+        data = self._kpi(current, hint, icon, change, period=period)
+        data['records'] = self._records(name, domain)
+        return data
 
     @api.model
     def _kpi_tracking_total(self, period, params):
-        return self._tracking_count_kpi(period, params, self.env._("Created in the period"), 'fa-bullseye')
+        return self._tracking_count_kpi(period, params, self.env._("Marketing Leads"),
+                                        self.env._("Created in the period"), 'fa-bullseye')
 
     @api.model
     def _kpi_tracking_website(self, period, params):
-        return self._tracking_count_kpi(period, params, self.env._("From website forms"), 'fa-globe',
-                                        source='website')
+        return self._tracking_count_kpi(period, params, self.env._("Website Leads"),
+                                        self.env._("From website forms"), 'fa-globe', source='website')
 
     @api.model
     def _kpi_tracking_chatbot(self, period, params):
-        return self._tracking_count_kpi(period, params, self.env._("From the website chatbot"), 'fa-comments',
-                                        source='chatbot')
+        return self._tracking_count_kpi(period, params, self.env._("Website Chatbot Leads"),
+                                        self.env._("From the website chatbot"), 'fa-comments', source='chatbot')
 
     @api.model
     def _kpi_tracking_unassigned(self, period, params):
-        return self._tracking_count_kpi(period, params, self.env._("No salesperson yet"), 'fa-user-times',
+        return self._tracking_count_kpi(period, params, self.env._("Unassigned Leads"),
+                                        self.env._("No salesperson yet"), 'fa-user-times',
                                         extra=[('user_id', '=', False)], trend=False)
 
     @api.model
     def _kpi_tracking_in_progress(self, period, params):
         first = self._first_stage()
         extra = [('won_status', '=', 'pending')] + ([('stage_id', '!=', first.id)] if first else [])
-        return self._tracking_count_kpi(period, params, self.env._("Open, past the first stage"),
-                                        'fa-hourglass-half', extra=extra, trend=False)
+        return self._tracking_count_kpi(period, params, self.env._("Leads In Progress"),
+                                        self.env._("Open, past the first stage"), 'fa-hourglass-half',
+                                        extra=extra, trend=False)
 
     @api.model
     def _kpi_tracking_converted(self, period, params):
-        return self._tracking_count_kpi(period, params, self.env._("Marked won"), 'fa-trophy',
-                                        extra=[('won_status', '=', 'won')])
+        return self._tracking_count_kpi(period, params, self.env._("Converted Leads"),
+                                        self.env._("Marked won"), 'fa-trophy', extra=[('won_status', '=', 'won')])
 
     # ------------------------------------------------------------------ charts
     @api.model
-    def _bar_chart(self, labels, counts, label):
-        if not any(counts):
-            return {'chart_type': 'bar', 'labels': [], 'datasets': []}
-        return {'chart_type': 'bar', 'labels': labels, 'datasets': [{'label': label, 'data': counts}]}
-
-    @api.model
     def _chart_tracking_by_source(self, period, params):
-        Lead = self._leads()
-        names = {'website': self.env._("Website"), 'chatbot': self.env._("Website Chatbot"),
-                 'other': self.env._("Other")}
-        counts = [Lead.search_count(self._tracking_domain(period, params, source=key)) for key in SOURCES]
-        return self._bar_chart([names[key] for key in SOURCES], counts, self.env._("Leads"))
+        return self._source_distribution(self._tracking_domain(period, params), self.env._("Marketing leads"))
 
     @api.model
     def _chart_tracking_by_stage(self, period, params):
-        groups = self._leads()._read_group(
-            self._tracking_domain(period, params), ['stage_id'], ['__count'])
-        groups = sorted(groups, key=lambda group: (group[0].sequence if group[0] else -1, group[0].id))
-        labels = [stage.display_name or self.env._("No stage") for stage, _count in groups]
-        return self._bar_chart(labels, [count for _stage, count in groups], self.env._("Leads"))
+        return self._status_distribution(self._tracking_domain(period, params), self.env._("Marketing leads"))
 
     @api.model
     def _chart_tracking_by_assignee(self, period, params):
-        groups = self._leads()._read_group(
-            self._tracking_domain(period, params), ['user_id'], ['__count'],
-            order='__count desc', limit=ASSIGNEE_LIMIT)
+        domain = self._tracking_domain(period, params)
+        groups = self._leads()._read_group(domain, ['user_id'], ['__count'], order='__count desc',
+                                           limit=ASSIGNEE_LIMIT)
+        if not groups:
+            return {'chart_type': 'bar', 'labels': [], 'datasets': []}
         labels = [user.display_name or self.env._("Unassigned") for user, _count in groups]
-        return self._bar_chart(labels, [count for _user, count in groups], self.env._("Leads"))
+        return {
+            'chart_type': 'bar',
+            'labels': labels,
+            'datasets': [{'label': self.env._("Leads"), 'data': [count for _user, count in groups]}],
+            'segments': [self._records('%s: %s' % (self.env._("Marketing leads"), label),
+                                       domain + [('user_id', '=', user.id or False)])
+                         for (user, _count), label in zip(groups, labels)],
+        }
 
     @api.model
     def _chart_tracking_over_time(self, period, params):
+        """One series per Marketing source that has leads in the selection; no empty series."""
         Lead = self._leads()
-        names = {'website': self.env._("Website"), 'chatbot': self.env._("Website Chatbot"),
-                 'other': self.env._("Other")}
-        datasets = [{'label': names[key],
-                     'data': self._series(Lead, 'create_date', self._tracking_base(params, key), period)}
-                    for key in SOURCES]
+        base = self._tracking_base(params)
+        present = Lead._read_group(self._period_domain(period) + base, ['medium_id'], ['__count'],
+                                   order='__count desc')
+        datasets = [{'label': medium.display_name,
+                     'data': self._series(Lead, 'create_date', base + [('medium_id', '=', medium.id)], period)}
+                    for medium, _count in present if medium]
         return self._time_chart(period, datasets)
 
     # ------------------------------------------------------------------ table
     @api.model
-    def _lead_source(self, lead, mediums):
-        """(label, sub label) of a lead's source, from its UTM medium only."""
-        if mediums['website'] and lead.medium_id.id == mediums['website']:
-            return self.env._("Website"), ''
-        if mediums['chatbot'] and lead.medium_id.id == mediums['chatbot']:
-            return self.env._("Website Chatbot"), ''
-        return self.env._("Other"), lead.medium_id.display_name or lead.source_id.display_name or ''
+    def _lead_source(self, lead):
+        """(Marketing source, detail): the lead's medium, and its UTM source when it has one."""
+        return lead.medium_id.display_name or '', lead.source_id.display_name or ''
 
     @api.model
     def _lead_status(self, lead, first_stage):
@@ -292,12 +275,11 @@ class XammerDashboardProviderMarketingTracking(models.AbstractModel):
         page = min(params['page'], pages)
         leads = Lead.search(domain, order='create_date desc, id desc', limit=PAGE_SIZE,
                             offset=(page - 1) * PAGE_SIZE)
-        mediums = self._source_mediums()
         first = self._first_stage()
         unassigned = self.env._("Unassigned")
         rows = []
         for lead in leads:
-            source, source_sub = self._lead_source(lead, mediums)
+            source, source_sub = self._lead_source(lead)
             created = fields.Datetime.context_timestamp(lead, lead.create_date).date()
             actions = ['open', 'activities'] + (['assign'] if lead.has_access('write') else [])
             rows.append({
@@ -321,7 +303,7 @@ class XammerDashboardProviderMarketingTracking(models.AbstractModel):
                 {'key': 'phone', 'label': self.env._("Phone"), 'type': 'text'},
                 {'key': 'source', 'label': self.env._("Lead Source"), 'type': 'text'},
                 {'key': 'created', 'label': self.env._("Created Date"), 'type': 'text'},
-                {'key': 'status', 'label': self.env._("Status"), 'type': 'badge'},
+                {'key': 'status', 'label': self.env._("CRM Status"), 'type': 'badge'},
                 {'key': 'assigned', 'label': self.env._("Assigned To"), 'type': 'text'},
                 {'key': 'next_activity', 'label': self.env._("Next Activity"), 'type': 'text'},
                 {'key': 'actions', 'label': self.env._("Actions"), 'type': 'actions'},

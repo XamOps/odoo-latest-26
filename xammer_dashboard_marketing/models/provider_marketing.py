@@ -16,22 +16,23 @@ METRICS = {
 ALLOWED_KEYS = {'metric', 'limit'}
 DEFAULT_LIMIT = 10
 MAX_LIMIT = 50
-SOURCE_LIMIT = 10
 
 
 class XammerDashboardProviderMarketing(models.AbstractModel):
-    """Marketing figures from crm.lead, utm.source, website.visitor and website.track.
+    """Marketing figures from crm.lead, utm.medium, website.visitor and website.track.
 
-    Definitions (shown as hints on the dashboard):
+    Every lead figure is limited to **Marketing leads**: leads whose UTM medium is flagged as a
+    Marketing source (see ``marketing_scope.py``). Lost (archived) Marketing leads are included.
 
-    * Lead: any crm.lead record, lost (archived) ones included.
-    * New leads: created in the selected period.
-    * Total leads: created up to the end of the selected period.
-    * Qualified: created in the period and converted to an opportunity (type = opportunity).
-    * Converted: created in the period and won (won_status = won).
+    * Total Marketing Leads: created up to the end of the selected period.
+    * New Marketing Leads: created in the selected period.
+    * Qualified: created in the period and moved past the first CRM pipeline stage (whether
+      still open, won or lost). Converting a lead into an opportunity alone does not qualify it.
+    * Converted: created in the period and marked won (``won_status = won``).
     * Conversion rate: converted / new, in percent.
 
-    Everything is read with the calling user's rights: no ``sudo()``.
+    Business data is read with the calling user's rights: access rights and record rules apply.
+    Only the list of Marketing mediums (configuration) is read with ``sudo()``.
     """
     _name = 'xammer.dashboard.provider.marketing'
     _inherit = ['xammer.dashboard.provider']
@@ -92,6 +93,91 @@ class XammerDashboardProviderMarketing(models.AbstractModel):
         return self.env['crm.lead'].with_context(active_test=False)
 
     @api.model
+    def _marketing_medium_ids(self):
+        """Mediums flagged as Marketing sources. Configuration, read as superuser: the flag is
+        only visible to Dashboard Administrators, yet it decides what everyone's figures count."""
+        return self.env['utm.medium'].sudo().with_context(active_test=False).search(
+            [('xammer_marketing', '=', True)]).ids
+
+    @api.model
+    def _marketing_domain(self):
+        """The Marketing lead rule, as a domain. No flagged medium means no Marketing lead."""
+        medium_ids = self._marketing_medium_ids()
+        return [('medium_id', 'in', medium_ids)] if medium_ids else [('id', '=', 0)]
+
+    @api.model
+    def _marketing_leads(self, *domains):
+        """Domain: Marketing leads, combined with the given domains."""
+        result = list(self._marketing_domain())
+        for domain in domains:
+            result += list(domain or [])
+        return result
+
+    @api.model
+    def _first_stage(self):
+        return self.env['crm.stage'].search([], order='sequence, id', limit=1)
+
+    @api.model
+    def _qualified_domain(self):
+        """Moved past the first pipeline stage (open, won or lost)."""
+        first = self._first_stage()
+        return [('stage_id', '!=', False)] + ([('stage_id', '!=', first.id)] if first else [])
+
+    @api.model
+    def _jsonable(self, domain):
+        return [
+            (term[0], term[1], fields.Datetime.to_string(term[2]) if hasattr(term[2], 'hour') else term[2])
+            if isinstance(term, (list, tuple)) else term
+            for term in domain
+        ]
+
+    @api.model
+    def _records(self, name, domain):
+        """Link to the leads a figure counts. Odoo opens it with the user's own rights."""
+        return {'model': 'crm.lead', 'name': name, 'domain': self._jsonable(domain)}
+
+    @api.model
+    def _status_distribution(self, domain, name):
+        """Leads per CRM stage, in pipeline order; lost leads are grouped under "Lost"."""
+        groups = self._leads()._read_group(domain, ['won_status', 'stage_id'], ['__count'])
+        lost = self.env._("Lost")
+        counts, order, terms = {}, {}, {}
+        for won_status, stage, count in groups:
+            if won_status == 'lost':
+                label, sequence, term = lost, float('inf'), [('won_status', '=', 'lost')]
+            else:
+                label = stage.display_name or self.env._("No stage")
+                sequence = (stage.sequence, stage.id) if stage else (-1, 0)
+                term = [('won_status', '!=', 'lost'), ('stage_id', '=', stage.id or False)]
+            counts[label] = counts.get(label, 0) + count
+            order[label] = sequence if label != lost else (float('inf'), 0)
+            terms[label] = term
+        labels = sorted(counts, key=lambda label: order[label])
+        if not labels:
+            return {'chart_type': 'bar', 'labels': [], 'datasets': []}
+        return {
+            'chart_type': 'bar',
+            'labels': labels,
+            'datasets': [{'label': self.env._("Leads"), 'data': [counts[label] for label in labels]}],
+            'segments': [self._records('%s: %s' % (name, label), domain + terms[label]) for label in labels],
+        }
+
+    @api.model
+    def _source_distribution(self, domain, name):
+        """Marketing leads per Marketing source (UTM medium), largest first."""
+        groups = self._leads()._read_group(domain, ['medium_id'], ['__count'], order='__count desc')
+        groups = [(medium, count) for medium, count in groups if medium]
+        if not groups:
+            return {'chart_type': 'bar', 'labels': [], 'datasets': []}
+        return {
+            'chart_type': 'bar',
+            'labels': [medium.display_name for medium, _count in groups],
+            'datasets': [{'label': self.env._("Leads"), 'data': [count for _medium, count in groups]}],
+            'segments': [self._records('%s: %s' % (name, medium.display_name), domain + [('medium_id', '=', medium.id)])
+                         for medium, _count in groups],
+        }
+
+    @api.model
     def _in_period(self, field, start, end):
         return [(field, '>=', start), (field, '<', end)]
 
@@ -150,43 +236,57 @@ class XammerDashboardProviderMarketing(models.AbstractModel):
 
     # ------------------------------------------------------------------ KPI cards
     @api.model
-    def _kpi_leads_total(self, period, config):
-        total = self._leads().search_count([('create_date', '<', period['end'])])
-        return self._kpi(total, self.env._("Created up to the end of the period"), 'fa-database')
+    def _period_domain(self, period, previous=False):
+        start, end = (period['prev_start'], period['prev_end']) if previous else (period['start'], period['end'])
+        return self._in_period('create_date', start, end)
 
     @api.model
     def _count_new(self, period, extra=None, previous=False):
-        start, end = (period['prev_start'], period['prev_end']) if previous else (period['start'], period['end'])
-        return self._leads().search_count(self._in_period('create_date', start, end) + (extra or []))
+        return self._leads().search_count(self._marketing_leads(self._period_domain(period, previous), extra))
+
+    @api.model
+    def _new_kpi(self, period, name, hint, icon, extra=None):
+        current = self._count_new(period, extra)
+        previous = self._count_new(period, extra, previous=True)
+        data = self._kpi(current, hint, icon, self._trend(current, previous), period=period)
+        data['records'] = self._records(name, self._marketing_leads(self._period_domain(period), extra))
+        return data
+
+    @api.model
+    def _kpi_leads_total(self, period, config):
+        domain = self._marketing_leads([('create_date', '<', period['end'])])
+        data = self._kpi(self._leads().search_count(domain),
+                         self.env._("All Marketing leads up to the end of the period"), 'fa-database')
+        data['records'] = self._records(self.env._("Total Marketing Leads"), domain)
+        return data
 
     @api.model
     def _kpi_leads_new(self, period, config):
-        current, previous = self._count_new(period), self._count_new(period, previous=True)
-        return self._kpi(current, self.env._("Created in the period"), 'fa-user-plus',
-                         self._trend(current, previous), period=period)
+        return self._new_kpi(period, self.env._("New Marketing Leads"),
+                             self.env._("Created in the period"), 'fa-user-plus')
 
     @api.model
     def _kpi_leads_qualified(self, period, config):
-        extra = [('type', '=', 'opportunity')]
-        current, previous = self._count_new(period, extra), self._count_new(period, extra, previous=True)
-        return self._kpi(current, self.env._("Created in the period, converted to opportunity"),
-                         'fa-check-circle', self._trend(current, previous), period=period)
+        return self._new_kpi(period, self.env._("Qualified Leads"),
+                             self.env._("New, moved past the first pipeline stage"), 'fa-check-circle',
+                             self._qualified_domain())
 
     @api.model
     def _kpi_leads_converted(self, period, config):
-        extra = [('won_status', '=', 'won')]
-        current, previous = self._count_new(period, extra), self._count_new(period, extra, previous=True)
-        return self._kpi(current, self.env._("Created in the period, marked won"),
-                         'fa-trophy', self._trend(current, previous), period=period)
+        return self._new_kpi(period, self.env._("Converted Leads"),
+                             self.env._("New, marked won"), 'fa-trophy', [('won_status', '=', 'won')])
 
     @api.model
     def _kpi_conversion_rate(self, period, config):
         new = self._count_new(period)
-        hint = self.env._("Won / created in the period")
+        hint = self.env._("Won / new Marketing leads in the period")
         if not new:
             return {'value': None, 'format': 'percent', 'hint': hint, 'icon': 'fa-percent'}
         won = self._count_new(period, [('won_status', '=', 'won')])
-        return self._kpi(round(won / new * 100, 1), hint, 'fa-percent', fmt='percent')
+        data = self._kpi(round(won / new * 100, 1), hint, 'fa-percent', fmt='percent')
+        data['records'] = self._records(self.env._("Converted Leads"), self._marketing_leads(
+            self._period_domain(period), [('won_status', '=', 'won')]))
+        return data
 
     @api.model
     def _kpi_website_visitors(self, period, config):
@@ -208,10 +308,11 @@ class XammerDashboardProviderMarketing(models.AbstractModel):
     @api.model
     def _chart_leads_over_time(self, period, config):
         Lead = self._leads()
+        marketing = self._marketing_domain()
         return self._time_chart(period, [
-            {'label': self.env._("New leads"), 'data': self._series(Lead, 'create_date', [], period)},
+            {'label': self.env._("New Marketing leads"), 'data': self._series(Lead, 'create_date', marketing, period)},
             {'label': self.env._("Converted"),
-             'data': self._series(Lead, 'create_date', [('won_status', '=', 'won')], period)},
+             'data': self._series(Lead, 'create_date', marketing + [('won_status', '=', 'won')], period)},
         ])
 
     @api.model
@@ -225,63 +326,37 @@ class XammerDashboardProviderMarketing(models.AbstractModel):
 
     @api.model
     def _chart_leads_by_source(self, period, config):
-        groups = self._leads()._read_group(
-            self._in_period('create_date', period['start'], period['end']),
-            ['source_id'], ['__count'], order='__count desc', limit=SOURCE_LIMIT)
-        labels = [source.display_name or self.env._("Not tracked") for source, _count in groups]
-        return {
-            'chart_type': 'bar',
-            'labels': labels,
-            'datasets': [{'label': self.env._("Leads"), 'data': [count for _source, count in groups]}]
-            if groups else [],
-        }
+        return self._source_distribution(self._marketing_leads(self._period_domain(period)),
+                                         self.env._("Marketing leads"))
 
     @api.model
     def _chart_lead_status(self, period, config):
-        groups = self._leads()._read_group(
-            self._in_period('create_date', period['start'], period['end']),
-            ['won_status', 'stage_id'], ['__count'])
-        lost = self.env._("Lost")
-        counts, order = {}, {}
-        for won_status, stage, count in groups:
-            if won_status == 'lost':
-                label, sequence = lost, float('inf')
-            else:
-                label, sequence = stage.display_name or self.env._("No stage"), stage.sequence if stage else -1
-            counts[label] = counts.get(label, 0) + count
-            order[label] = sequence
-        labels = sorted(counts, key=lambda label: (order[label], label))
-        return {
-            'chart_type': 'bar',
-            'labels': labels,
-            'datasets': [{'label': self.env._("Leads"), 'data': [counts[label] for label in labels]}]
-            if labels else [],
-        }
+        return self._status_distribution(self._marketing_leads(self._period_domain(period)),
+                                         self.env._("Marketing leads"))
 
     # ------------------------------------------------------------------ table
     @api.model
     def _table_recent_leads(self, period, config):
         leads = self._leads().search(
-            self._in_period('create_date', period['start'], period['end']),
+            self._marketing_leads(self._period_domain(period)),
             order='create_date desc, id desc', limit=config.get('limit', DEFAULT_LIMIT))
         lost = self.env._("Lost")
-        none = self.env._("Not tracked")
         rows = []
         for lead in leads:
             created = fields.Datetime.context_timestamp(lead, lead.create_date).date()
             rows.append({
                 'lead': lead.name,
-                'source': lead.source_id.display_name or none,
-                'medium': lead.medium_id.display_name or none,
+                'medium': lead.medium_id.display_name,
+                'source': lead.source_id.display_name or '-',
                 'stage': lost if lead.won_status == 'lost' else (lead.stage_id.display_name or ''),
                 'created': format_date(self.env, created),
             })
         return {
             'columns': [
                 {'key': 'lead', 'label': self.env._("Lead"), 'type': 'text'},
-                {'key': 'source', 'label': self.env._("Source"), 'type': 'text'},
-                {'key': 'medium', 'label': self.env._("Medium"), 'type': 'text'},
-                {'key': 'stage', 'label': self.env._("Stage"), 'type': 'text'},
+                {'key': 'medium', 'label': self.env._("Marketing Source"), 'type': 'text'},
+                {'key': 'source', 'label': self.env._("UTM Source"), 'type': 'text'},
+                {'key': 'stage', 'label': self.env._("CRM Status"), 'type': 'text'},
                 {'key': 'created', 'label': self.env._("Created"), 'type': 'text'},
             ],
             'rows': rows,

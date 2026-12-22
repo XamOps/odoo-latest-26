@@ -18,6 +18,11 @@ class XammerDashboardSection(models.Model):
     description = fields.Text(translate=True)
     sequence = fields.Integer(default=10)
     active = fields.Boolean(default=True)
+    coming_soon = fields.Boolean(
+        string='Coming Soon',
+        help="The section stays in the navigation with a 'Coming soon' badge, but its figures are not "
+             "presented as ready: users see a notice instead of the widgets. Dashboard Administrators "
+             "still see the widgets, as a preview, to finish and verify them.")
     widget_ids = fields.One2many('xammer.dashboard.widget', 'section_id', string='Widgets')
 
     @api.model
@@ -78,6 +83,9 @@ class XammerDashboardSection(models.Model):
         if not section or not section.dashboard_id.filtered('active'):
             raise AccessError(self.env._("You are not allowed to access this dashboard section."))
         widgets = self.env['xammer.dashboard.widget'].search([('section_id', '=', section.id)])
+        if section.coming_soon and not self.env.user.has_group('xammer_dashboard.group_dashboard_admin'):
+            # Not computed at all for regular users: unfinished figures never leave the server.
+            widgets = widgets.browse()
         definitions = {}
         for widget in widgets:
             for definition in widget._get_filter_definitions(filters):
@@ -86,6 +94,7 @@ class XammerDashboardSection(models.Model):
             'id': section.id,
             'name': section.name,
             'description': section.description or '',
+            'coming_soon': section.coming_soon,
             'generated_at': fields.Datetime.to_string(fields.Datetime.now()),
             'filters': list(definitions.values()),
             'widgets': [widget._get_payload(filters) for widget in widgets],

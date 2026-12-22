@@ -10,7 +10,8 @@ ACTION_URL = '/odoo/action-xammer_dashboard.xammer_dashboard_client_action'
 class TestMarketingDashboardInterface(HttpCase):
 
     def test_date_filter_changes_the_data(self):
-        lead = self.env['crm.lead'].create({'name': 'January 2020 lead', 'type': 'lead'})
+        lead = self.env['crm.lead'].create({'name': 'January 2020 lead', 'type': 'lead',
+                                            'medium_id': self.env.ref('utm.utm_medium_website').id})
         self.env.cr.execute("UPDATE crm_lead SET create_date = '2020-01-15 10:00:00' WHERE id = %s", (lead.id,))
         self.env.invalidate_all()
         self.start_tour(ACTION_URL, 'xammer_marketing_dashboard_tour', login='admin')

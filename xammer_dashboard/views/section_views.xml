@@ -8,6 +8,7 @@
                 <field name="sequence" widget="handle"/>
                 <field name="name"/>
                 <field name="dashboard_id"/>
+                <field name="coming_soon"/>
                 <field name="active" column_invisible="True"/>
             </list>
         </field>
@@ -32,6 +33,7 @@
                         </group>
                         <group>
                             <field name="sequence"/>
+                            <field name="coming_soon"/>
                         </group>
                     </group>
                     <notebook>

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="utm_medium_view_list_marketing" model="ir.ui.view">
+        <field name="name">utm.medium.list.marketing</field>
+        <field name="model">utm.medium</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="name"/>
+                <field name="xammer_marketing" widget="boolean_toggle"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="utm_medium_view_search_marketing" model="ir.ui.view">
+        <field name="name">utm.medium.search.marketing</field>
+        <field name="model">utm.medium</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name"/>
+                <filter string="Marketing sources" name="marketing" domain="[('xammer_marketing', '=', True)]"/>
+                <filter string="Other mediums" name="not_marketing" domain="[('xammer_marketing', '=', False)]"/>
+            </search>
+        </field>
+    </record>
+
+    <record id="utm_medium_action_marketing" model="ir.actions.act_window">
+        <field name="name">Marketing Sources</field>
+        <field name="res_model">utm.medium</field>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="utm_medium_view_list_marketing"/>
+        <field name="search_view_id" ref="utm_medium_view_search_marketing"/>
+        <field name="help" type="html">
+            <p>A lead counts in the Marketing dashboard only when its Medium is switched on here.
+               Leads with any other medium, or none, are left out.</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_marketing_sources" name="Marketing Sources" sequence="60"
+              parent="crm.crm_menu_config" action="utm_medium_action_marketing"
+              groups="xammer_dashboard.group_dashboard_admin"/>
+</odoo>

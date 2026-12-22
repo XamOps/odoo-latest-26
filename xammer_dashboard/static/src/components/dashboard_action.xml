@@ -29,10 +29,18 @@
                                       title="state.sectionError.code === 'access' ? 'Access restricted' : undefined"
                                       onRetry="state.sectionError.code === 'access' ? undefined : () => this.loadSection()"/>
                         <XdLoadingState t-elif="!state.section" label="'Loading section…'"/>
+                        <XdEmptyState t-elif="state.section.coming_soon and !state.section.widgets.length"
+                                      icon="'fa-clock-o'" title="'Coming soon'"
+                                      message="'This section is being finished. Its figures will appear here once they are verified.'"/>
                         <XdEmptyState t-elif="!state.section.widgets.length" icon="'fa-th-large'"
                                       title="'No widget'"
                                       message="'This section has no active widget yet.'"/>
-                        <div t-else="" t-attf-class="o_xd_grid {{state.sectionLoading ? 'o_xd_stale' : ''}}">
+                        <div t-if="state.section and state.section.coming_soon and state.section.widgets.length and !state.sectionError"
+                             class="o_xd_preview_notice" role="note">
+                            <i class="fa fa-eye" aria-hidden="true"/>
+                            Preview for administrators: this section is marked Coming soon and is hidden from other users.
+                        </div>
+                        <div t-if="state.section and state.section.widgets.length and !state.sectionError" t-attf-class="o_xd_grid {{state.sectionLoading ? 'o_xd_stale' : ''}}">
                             <XdWidgetCard t-foreach="state.section.widgets" t-as="widget" t-key="widget.id"
                                           widget="widget" params="state.params"
                                           setParams.bind="onParamsChange" reload.bind="loadSection"/>
