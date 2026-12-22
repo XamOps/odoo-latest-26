@@ -24,6 +24,76 @@ $xd-shadow: 0 1px 2px rgba(13, 17, 23, 0.04);
     color: $xd-text;
     font-size: 0.875rem;
 
+    // The content area is a light surface in every Odoo theme. Odoo's dark mode recolors headings,
+    // form controls and buttons for dark pages (light text, dark fields), which turns them
+    // unreadable on our white cards. Pin them here; the dark sidebar keeps its own colors.
+    color-scheme: light;
+    --bs-body-color: #{$xd-text};
+    --bs-heading-color: #{$xd-text};
+    --bs-emphasis-color: #{$xd-text};
+    --bs-secondary-color: #{$xd-muted};
+
+    h1,
+    h2,
+    h3,
+    h4 {
+        color: $xd-text;
+    }
+    .o_xd_nav h1,
+    .o_xd_nav h2,
+    .o_xd_nav h3 {
+        color: #fff;
+    }
+    .form-select,
+    .form-control {
+        background-color: #fff;
+        border-color: #cfd6e4;
+        color: $xd-text;
+
+        &::placeholder {
+            color: $xd-muted;
+            opacity: 1;
+        }
+        &:focus {
+            border-color: $xd-accent;
+            box-shadow: 0 0 0 0.15rem rgba(37, 99, 235, 0.2);
+        }
+    }
+    .form-select {
+        // Dark mode swaps in a light arrow, invisible on white: use a dark one.
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23475569' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    }
+    .form-check-input {
+        background-color: #fff;
+        border-color: #9aa5b8;
+
+        &:checked {
+            background-color: $xd-accent;
+            border-color: $xd-accent;
+        }
+    }
+    .form-check-label {
+        color: $xd-text;
+    }
+    .btn-light {
+        background-color: #fff;
+        border-color: $xd-border;
+        color: $xd-text;
+
+        &:hover:not(:disabled) {
+            background-color: #f1f4f9;
+            border-color: #cfd6e4;
+            color: $xd-text;
+        }
+        &:disabled {
+            color: $xd-muted;
+            opacity: 0.7;
+        }
+    }
+    .btn-link {
+        color: $xd-accent;
+    }
+
     // ------------------------------------------------------------ sidebar
     .o_xd_nav {
         flex: 0 0 248px;
@@ -190,6 +260,7 @@ $xd-shadow: 0 1px 2px rgba(13, 17, 23, 0.04);
         color: $xd-muted;
     }
     .o_xd_title {
+        color: $xd-text;
         margin: 0;
         font-size: 1.35rem;
         font-weight: 700;

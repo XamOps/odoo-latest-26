@@ -73,8 +73,10 @@ registry.category("web_tour.tours").add("xammer_marketing_dashboard_tour", {
             content: "The KPI now counts the January 2020 lead: the filter changed the data",
             // The previous value (0) is replaced once the new data arrives.
             trigger: ".o_xd_period_label:contains('2020')",
-            run() {
-                check(kpiValue("New leads") === "1", "New leads is 1 in January 2020, got " + kpiValue("New leads"));
+            async run() {
+                // The label changes at once; the data follows after the server answers.
+                await waitUntil(() => kpiValue("New leads") === "1",
+                                "New leads is 1 in January 2020, got " + kpiValue("New leads"));
                 check(document.querySelector(".o_xd_period_label").textContent.includes("2020"), "period label");
             },
         },
@@ -125,6 +127,34 @@ registry.category("web_tour.tours").add("xammer_marketing_tracking_tour", {
                 check(headers.join("|") === "Lead Name|Email|Phone|Lead Source|Created Date|Status|Assigned To|Next Activity|Actions",
                       "columns, got " + headers.join("|"));
                 check(document.querySelectorAll(".o_xd_filters select").length === 3, "source, status and assignee filters");
+            },
+        },
+        {
+            content: "Odoo's dark mode must not make the title or the filters unreadable",
+            trigger: ".o_xd_title",
+            run() {
+                // What Odoo's dark mode does: light headings, dark light-on-dark form controls.
+                const style = document.createElement("style");
+                style.textContent = `
+                    html body h1, html body h2, html body h3 { color: #fff; }
+                    .form-select, .form-control { background-color: #212529; color: #dee2e6; border-color: #495057; }
+                    .btn-light { background-color: #2b3035; color: #fff; border-color: #495057; }`;
+                document.head.appendChild(style);
+                const css = (selector, property) => getComputedStyle(document.querySelector(selector))[property];
+                try {
+                    check(css(".o_xd_title", "color") === "rgb(13, 17, 23)", "title color: " + css(".o_xd_title", "color"));
+                    check(css(".o_xd_card_title", "color") !== "rgb(255, 255, 255)", "card title is not white");
+                    check(css(".o_xd_filters select", "color") === "rgb(13, 17, 23)",
+                          "select text: " + css(".o_xd_filters select", "color"));
+                    check(css(".o_xd_filters select", "backgroundColor") === "rgb(255, 255, 255)",
+                          "select background: " + css(".o_xd_filters select", "backgroundColor"));
+                    check(css(".o_xd_date_filter select", "color") === "rgb(13, 17, 23)", "period select text");
+                    check(css(".o_xd_refresh", "backgroundColor") === "rgb(255, 255, 255)",
+                          "refresh background: " + css(".o_xd_refresh", "backgroundColor"));
+                    check(css(".o_xd_refresh", "color") === "rgb(13, 17, 23)", "refresh text");
+                } finally {
+                    style.remove();
+                }
             },
         },
         {
