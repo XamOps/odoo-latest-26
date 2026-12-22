@@ -46,6 +46,7 @@ class XammerDashboard(models.Model):
                 'id': section.id,
                 'name': section.name,
                 'description': section.description or '',
+                'coming_soon': section.coming_soon,
             })
         return [{
             'id': dashboard.id,

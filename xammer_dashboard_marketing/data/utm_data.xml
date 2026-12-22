@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+    <!-- Origins for leads created by hand. Only the Marketing ones count in the Marketing
+         dashboard; which mediums count is configurable (Marketing Sources). -->
+    <record id="utm_medium_manual_entry" model="utm.medium">
+        <field name="name">Manual Entry</field>
+    </record>
+    <record id="utm_medium_sales_manual_entry" model="utm.medium">
+        <field name="name">Sales Manual Entry</field>
+    </record>
+    <record id="utm_medium_marketing_manual_entry" model="utm.medium">
+        <field name="name">Marketing Manual Entry</field>
+        <field name="xammer_marketing" eval="True"/>
+    </record>
+    <record id="utm_medium_marketing_campaign" model="utm.medium">
+        <field name="name">Marketing Campaign</field>
+        <field name="xammer_marketing" eval="True"/>
+    </record>
+    <record id="utm_medium_marketing_referral" model="utm.medium">
+        <field name="name">Marketing Referral</field>
+        <field name="xammer_marketing" eval="True"/>
+    </record>
+</odoo>

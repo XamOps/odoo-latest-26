@@ -9,7 +9,9 @@ from odoo.tests import tagged
 from odoo.tests.common import TransactionCase
 
 MARCH = {'date_from': date(2025, 3, 1), 'date_to': date(2025, 3, 31)}
-EXPECTED_WIDGETS = 23
+# 23 widgets in total; the 3 of the Website section are held back while it is Coming soon.
+EXPECTED_WIDGETS = 20
+WEBSITE_WIDGETS = 3
 
 
 @tagged('post_install', '-at_install')
@@ -40,23 +42,37 @@ class TestMarketingDashboard(TransactionCase):
                                    'sales_team.group_sale_manager', 'website.group_website_designer')
 
         Lead = cls.env['crm.lead'].with_context(active_test=False)
+        ref = cls.env.ref
+        cls.website = ref('utm.utm_medium_website')
+        cls.campaign = ref('xammer_dashboard_marketing.utm_medium_marketing_campaign')
+        cls.manual_mk = ref('xammer_dashboard_marketing.utm_medium_marketing_manual_entry')
+        cls.sales_manual = ref('xammer_dashboard_marketing.utm_medium_sales_manual_entry')
+        cls.stage_second = cls.env['crm.stage'].search([], order='sequence, id')[1]
         cls.src_web = cls.env['utm.source'].create({'name': 'MK Web'})
         cls.src_event = cls.env['utm.source'].create({'name': 'MK Event'})
+        web, campaign = cls.website.id, cls.campaign.id
         cls.lead_pending = Lead.create({'name': 'L pending', 'type': 'lead', 'source_id': cls.src_web.id,
-                                        'user_id': cls.marketer_own.id})
-        cls.opp_pending = Lead.create({'name': 'O pending', 'type': 'opportunity', 'source_id': cls.src_web.id})
-        cls.opp_won = Lead.create({'name': 'O won', 'type': 'opportunity', 'source_id': cls.src_event.id})
+                                        'medium_id': web, 'user_id': cls.marketer_own.id})
+        # Second stage: qualified (moved past the first stage) but not won.
+        cls.opp_pending = Lead.create({'name': 'O pending', 'type': 'opportunity', 'source_id': cls.src_web.id,
+                                       'medium_id': web, 'stage_id': cls.stage_second.id})
+        cls.opp_won = Lead.create({'name': 'O won', 'type': 'opportunity', 'source_id': cls.src_event.id,
+                                   'medium_id': campaign})
         cls.opp_won.action_set_won()
-        cls.opp_lost = Lead.create({'name': 'O lost', 'type': 'opportunity'})
+        cls.opp_lost = Lead.create({'name': 'O lost', 'type': 'opportunity', 'medium_id': cls.manual_mk.id})
         cls.opp_lost.action_set_lost()
-        cls.feb_1 = Lead.create({'name': 'F1', 'type': 'lead'})
-        cls.feb_2 = Lead.create({'name': 'F2', 'type': 'lead'})
-        cls.april = Lead.create({'name': 'Apr', 'type': 'lead'})
+        cls.feb_1 = Lead.create({'name': 'F1', 'type': 'lead', 'medium_id': web})
+        cls.feb_2 = Lead.create({'name': 'F2', 'type': 'lead', 'medium_id': web})
+        cls.april = Lead.create({'name': 'Apr', 'type': 'lead', 'medium_id': web})
+        # Not Marketing: a Sales manual entry and an untracked lead, both in March and unassigned.
+        cls.sales_lead = Lead.create({'name': 'Sales call', 'type': 'opportunity', 'medium_id': cls.sales_manual.id})
+        cls.untracked = Lead.create({'name': 'Untracked', 'type': 'opportunity', 'stage_id': cls.stage_second.id})
         dates = {
             cls.lead_pending: '2025-03-03 10:00:00', cls.opp_pending: '2025-03-10 10:00:00',
             cls.opp_won: '2025-03-20 10:00:00', cls.opp_lost: '2025-03-25 10:00:00',
             cls.feb_1: '2025-02-10 10:00:00', cls.feb_2: '2025-02-11 10:00:00',
             cls.april: '2025-04-02 10:00:00',
+            cls.sales_lead: '2025-03-12 10:00:00', cls.untracked: '2025-03-13 10:00:00',
         }
         for lead, value in dates.items():
             cls.env.cr.execute("UPDATE crm_lead SET create_date = %s WHERE id = %s", (value, lead.id))
@@ -96,7 +112,8 @@ class TestMarketingDashboard(TransactionCase):
         kpi = lambda metric: self._ok(self.marketer, 'kpi', metric)  # noqa: E731
         self.assertEqual(kpi('leads_new')['value'], 4)
         self.assertEqual(kpi('leads_total')['value'], 6, "March leads + the 2 February leads, no April lead")
-        self.assertEqual(kpi('leads_qualified')['value'], 3, "3 of the 4 March records are opportunities")
+        self.assertEqual(kpi('leads_qualified')['value'], 2,
+                         "Past the first stage: the second-stage lead and the won lead (not the lost one)")
         self.assertEqual(kpi('leads_converted')['value'], 1)
         self.assertEqual(kpi('conversion_rate')['value'], 25.0)
         self.assertEqual(kpi('leads_new')['trend'], 100.0, "4 now vs 2 in the previous 31 days")
@@ -145,8 +162,10 @@ class TestMarketingDashboard(TransactionCase):
     def test_leads_by_source(self):
         chart = self._ok(self.marketer, 'chart', 'leads_by_source')
         by_label = dict(zip(chart['labels'], chart['datasets'][0]['data']))
-        self.assertEqual(by_label, {'MK Web': 2, 'MK Event': 1, 'Not tracked': 1})
-        self.assertEqual(chart['labels'][0], 'MK Web', "Largest source first")
+        self.assertEqual(by_label, {'Website': 2, 'Marketing Campaign': 1, 'Marketing Manual Entry': 1})
+        self.assertEqual(chart['labels'][0], 'Website', "Largest source first")
+        self.assertNotIn('Sales Manual Entry', by_label)
+        self.assertEqual(len(chart['segments']), 3, "each bar opens its leads")
 
     def test_lead_status(self):
         chart = self._ok(self.marketer, 'chart', 'lead_status')
@@ -165,6 +184,7 @@ class TestMarketingDashboard(TransactionCase):
         self.assertEqual([row['lead'] for row in table['rows']], ['O lost', 'O won', 'O pending'])
         self.assertEqual(table['rows'][0]['stage'], 'Lost')
         self.assertEqual(table['rows'][1]['source'], 'MK Event')
+        self.assertEqual(table['rows'][1]['medium'], 'Marketing Campaign')
         self.assertEqual(len(self._ok(self.marketer, 'table', 'recent_leads')['rows']), 4)
 
     # ------------------------------------------------------------------ rights and rules
@@ -226,8 +246,13 @@ class TestMarketingDashboard(TransactionCase):
                 self.assertFalse(widget['error'], widget['error'])
                 self.assertFalse(widget['data'].get('is_sample'), "Real data is never labelled as sample")
         by_name = {w['name']: w['data'] for w in widgets}
-        self.assertEqual(by_name['New leads']['value'], 4)
-        self.assertEqual(by_name['Page views']['value'], 3)
+        self.assertEqual(by_name['New Marketing Leads']['value'], 4)
+        self.assertNotIn('Page views', by_name, "Website section is Coming soon for regular users")
+        website = self.env.ref('xammer_dashboard_marketing.marketing_section_website')
+        preview = self.env['xammer.dashboard.section'].with_user(self.admin_user).get_section_data(website.id, MARCH_ISO)
+        self.assertTrue(preview['coming_soon'])
+        self.assertEqual(len(preview['widgets']), WEBSITE_WIDGETS, "administrators get the preview")
+        self.assertEqual({w['name']: w['data'] for w in preview['widgets']}['Page views']['value'], 3)
 
     # ------------------------------------------------------------------ configuration
     def test_config_validation(self):

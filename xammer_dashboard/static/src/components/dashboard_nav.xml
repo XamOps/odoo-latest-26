@@ -25,6 +25,7 @@
                                             t-att-aria-current="section.id === props.sectionId ? 'true' : undefined"
                                             t-on-click="() => props.onSelect(dashboard.id, section.id)">
                                         <span class="o_xd_nav_label" t-esc="section.name"/>
+                                        <span t-if="section.coming_soon" class="o_xd_nav_label o_xd_badge_soon">Coming soon</span>
                                     </button>
                                 </li>
                             </ul>

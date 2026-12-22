@@ -38,35 +38,58 @@ The dashboard and its widgets are noupdate data: edit them in Dashboards > Confi
 
 If the CRM "Leads" feature is off, every record is an opportunity, so Qualified equals New.
 
-## Lead tracking (section "Lead Tracking")
+## Which leads are Marketing leads
 
-Source comes from the lead's **UTM medium**, set when the lead is created. Nothing is deduced from names or text.
+One rule for every widget: **a lead is a Marketing lead when its UTM Medium is flagged as a Marketing source**
+(CRM > Configuration > Marketing Sources, Dashboard Administrators only). Being in CRM, unassigned, created by hand,
+assigned to a marketer or having no medium does not make a lead Marketing.
 
-| Source | Medium | Set by |
+| Medium | Marketing by default | Set by |
 |---|---|---|
-| Website | `utm.utm_medium_website` ("Website") | `website_crm`, on every website form lead |
-| Website Chatbot | `xammer_livechat_ai.utm_medium_website_chatbot` | `xammer_livechat_ai`, on every chatbot lead (older ones are backfilled by its 19.0.1.4.0 migration) |
-| Other | anything else, including no medium | the actual medium or source name is shown under "Other" |
+| Website | yes | `website_crm`, on every website form lead |
+| Website Chatbot | yes | `xammer_livechat_ai`, on every chatbot lead |
+| Marketing Manual Entry, Marketing Campaign, Marketing Referral | yes | chosen by users in the lead form (Medium field) |
+| Manual Entry | no | default for leads created by hand in the CRM form |
+| Sales Manual Entry, Phone, Email, ... | no | chosen by users or other modules |
+| (none) | no | imports, email gateway, API: nothing is guessed |
 
-Every card, chart and the table apply the same filters (period, source, status = CRM stage, assignee, unassigned only, search
-on name/email/phone), so they always describe the same leads. Leads are read as the user: record rules apply.
+Existing leads are not changed. Those without a Marketing medium stay out of the Marketing figures until someone sets
+their medium.
 
-| Metric | Type | Definition |
-|---|---|---|
-| tracking_total | KPI | Leads created in the selection (lost ones included) |
-| tracking_website / tracking_chatbot | KPI | Same, from that source |
-| tracking_unassigned | KPI | No salesperson (`user_id`) |
-| tracking_in_progress | KPI | Open (`won_status = pending`) and not in the first stage |
-| tracking_converted | KPI | `won_status = won` |
-| tracking_by_source / by_stage / by_assignee / over_time | charts | Same selection |
-| tracking_leads | table | 20 per page: name, email, phone, source, created, stage, salesperson, next activity, actions |
+## Definitions (all Marketing leads only, lost ones included)
 
-Row actions: open the CRM lead, open its activities, assign (only offered when the user may write the lead; the assignment is a
-standard ORM write, so CRM rights decide).
+| Figure | Definition |
+|---|---|
+| Total Marketing Leads | Created up to the end of the period |
+| New Marketing Leads / Marketing Leads (Lead Tracking) | Created in the period |
+| Qualified Leads | New, and moved past the first CRM pipeline stage (open, won or lost) |
+| Converted Leads | New, and marked won (`won_status = won`). Becoming an opportunity is not a conversion |
+| Conversion rate | Converted / New |
+| Leads In Progress | New, open, past the first stage |
+| Status charts | CRM stage, in pipeline order; lost leads grouped under "Lost" |
+
+Overview, Lead Pipeline and Lead Tracking use the same rule and the same period, so their totals match. KPI cards and
+the bars of the source, status and salesperson charts open the leads they count (with the user's own CRM rights).
+
+Lead Tracking filters (period, Marketing source, CRM status, salesperson, unassigned only, search on name/email/phone)
+apply to its cards, charts and table together.
+
+## Website section (Coming soon)
+
+The section and its code are kept, but it is marked Coming soon: regular users see a notice, Dashboard Administrators a
+preview. Reasons, found while checking the figures:
+
+* Odoo counts a page view only for pages and templates with tracking enabled, and never on read-only routes. The
+  xammer.com pages served by `xammer_website_core` (read-only route, untracked templates) are therefore not counted at
+  all; only `/` and `/contactus` are.
+* Visitors without a contact who are inactive for 60 days (`website.visitor.live.days`) are deleted by a scheduled job,
+  with their page views, so past periods shrink over time.
+* A day without tracked views shows 0, but that can mean "not tracked", not "no traffic".
 
 ## Not available yet
 
 * Leads created by the chatbot before 19.0.1.4.0 that have no conversation link or AI flag stay under "Other".
+* Leads created before this change without a Marketing medium are not reclassified.
 * Email marketing (sent, opened, clicked): `mass_mailing` is not installed.
 * Google Analytics, Search Console, LinkedIn and other social, external email platforms, marketing automation,
   campaign attribution: planned for later phases.

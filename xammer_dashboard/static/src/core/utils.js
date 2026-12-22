@@ -69,6 +69,26 @@ export async function loadChartLib() {
     return Boolean(window.Chart);
 }
 
+/**
+ * Window action for a provider "records" link: {model, name, domain}. The list is loaded by Odoo
+ * with the user's own rights, so the link can only show records the user may read anyway.
+ * Archived records are included (lost leads are archived in CRM).
+ */
+export function recordsAction(link) {
+    return {
+        type: "ir.actions.act_window",
+        name: link.name,
+        res_model: link.model,
+        domain: link.domain,
+        views: [
+            [false, "list"],
+            [false, "form"],
+        ],
+        context: { active_test: false },
+        target: "current",
+    };
+}
+
 /** "1 Dec 2026 - 31 Dec 2026" in the user's date format. */
 export function formatPeriod(dateFrom, dateTo) {
     if (!dateFrom || !dateTo) {

@@ -1,8 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <templates xml:space="preserve">
     <t t-name="xammer_dashboard.XdWidgetCard">
-        <section t-attf-class="o_xd_card o_xd_widget o_xd_widget_{{props.widget.widget_type}} {{spanClass}}"
-                 t-att-data-widget-id="props.widget.id">
+        <section t-attf-class="o_xd_card o_xd_widget o_xd_widget_{{props.widget.widget_type}} {{spanClass}} {{recordsLink ? 'o_xd_clickable' : ''}}"
+                 t-att-data-widget-id="props.widget.id"
+                 t-att-role="recordsLink ? 'button' : undefined"
+                 t-att-tabindex="recordsLink ? 0 : undefined"
+                 t-att-title="recordsLink ? recordsLink.name : undefined"
+                 t-on-click="openRecords" t-on-keydown="onKeydown">
             <header class="o_xd_card_header">
                 <h3 class="o_xd_card_title" t-esc="props.widget.name"/>
                 <span t-if="props.widget.data?.icon and props.widget.widget_type === 'kpi'" class="o_xd_card_icon">

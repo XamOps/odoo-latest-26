@@ -1,12 +1,13 @@
 /** @odoo-module **/
 import { Component, useEffect, useRef, useState, onWillUnmount } from "@odoo/owl";
 import { registry } from "@web/core/registry";
-import { PALETTE, formatValue, loadChartLib } from "../core/utils";
+import { useService } from "@web/core/utils/hooks";
+import { PALETTE, formatValue, loadChartLib, recordsAction } from "../core/utils";
 import { XdErrorState, XdLoadingState } from "./states";
 
 /**
  * Chart.js canvas for a chart widget.
- * Payload: {chart_type: "line"|"bar", labels, datasets: [{label, data}]}.
+ * Payload: {chart_type: "line"|"bar", labels, datasets: [{label, data}], segments?: [{model, name, domain}]}.
  */
 export class XdChartContainer extends Component {
     static template = "xammer_dashboard.XdChartContainer";
@@ -21,6 +22,7 @@ export class XdChartContainer extends Component {
 
     setup() {
         this.canvas = useRef("canvas");
+        this.actionService = useService("action");
         this.chart = null;
         this.state = useState({ status: "loading" }); // loading | ready | error
         this.loadLibrary();
@@ -84,6 +86,17 @@ export class XdChartContainer extends Component {
                 maintainAspectRatio: false,
                 animation: false,
                 interaction: { mode: "index", intersect: false },
+                // Bars (one per label) can open the records they count: payload `segments`.
+                onClick: (_event, elements) => {
+                    const link = this.props.data.segments?.[elements[0]?.index];
+                    if (link) {
+                        this.actionService.doAction(recordsAction(link));
+                    }
+                },
+                onHover: (event, elements) => {
+                    const clickable = Boolean(this.props.data.segments?.[elements[0]?.index]);
+                    event.native.target.style.cursor = clickable ? "pointer" : "default";
+                },
                 plugins: {
                     legend: {
                         display: datasets.length > 1,

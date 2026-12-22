@@ -24,9 +24,10 @@
         <field name="dashboard_id" ref="marketing_dashboard"/>
         <field name="description">Visitors and page views tracked by Odoo Website.</field>
         <field name="sequence">30</field>
+        <field name="coming_soon" eval="True"/>
     </record>
     <record id="marketing_widget_kpi_total" model="xammer.dashboard.widget">
-        <field name="name">Total leads</field>
+        <field name="name">Total Marketing Leads</field>
         <field name="section_id" ref="marketing_section_overview"/>
         <field name="widget_type">kpi</field>
         <field name="provider">marketing</field>
@@ -34,7 +35,7 @@
         <field name="config">{"metric": "leads_total"}</field>
     </record>
     <record id="marketing_widget_kpi_new" model="xammer.dashboard.widget">
-        <field name="name">New leads</field>
+        <field name="name">New Marketing Leads</field>
         <field name="section_id" ref="marketing_section_overview"/>
         <field name="widget_type">kpi</field>
         <field name="provider">marketing</field>
@@ -42,7 +43,7 @@
         <field name="config">{"metric": "leads_new"}</field>
     </record>
     <record id="marketing_widget_kpi_qualified" model="xammer.dashboard.widget">
-        <field name="name">Qualified leads</field>
+        <field name="name">Qualified Leads</field>
         <field name="section_id" ref="marketing_section_overview"/>
         <field name="widget_type">kpi</field>
         <field name="provider">marketing</field>
@@ -50,7 +51,7 @@
         <field name="config">{"metric": "leads_qualified"}</field>
     </record>
     <record id="marketing_widget_kpi_converted" model="xammer.dashboard.widget">
-        <field name="name">Converted leads</field>
+        <field name="name">Converted Leads</field>
         <field name="section_id" ref="marketing_section_overview"/>
         <field name="widget_type">kpi</field>
         <field name="provider">marketing</field>
@@ -58,7 +59,7 @@
         <field name="config">{"metric": "leads_converted"}</field>
     </record>
     <record id="marketing_widget_chart_time" model="xammer.dashboard.widget">
-        <field name="name">Leads created over time</field>
+        <field name="name">Marketing Leads Over Time</field>
         <field name="section_id" ref="marketing_section_overview"/>
         <field name="widget_type">chart</field>
         <field name="provider">marketing</field>
@@ -66,7 +67,7 @@
         <field name="config">{"metric": "leads_over_time"}</field>
     </record>
     <record id="marketing_widget_chart_source" model="xammer.dashboard.widget">
-        <field name="name">Leads by source (top 10)</field>
+        <field name="name">Marketing Leads by Source</field>
         <field name="section_id" ref="marketing_section_overview"/>
         <field name="widget_type">chart</field>
         <field name="provider">marketing</field>
@@ -82,7 +83,7 @@
         <field name="config">{"metric": "conversion_rate"}</field>
     </record>
     <record id="marketing_widget_chart_status" model="xammer.dashboard.widget">
-        <field name="name">Lead status distribution</field>
+        <field name="name">Marketing Lead Status</field>
         <field name="section_id" ref="marketing_section_pipeline"/>
         <field name="widget_type">chart</field>
         <field name="provider">marketing</field>
@@ -90,7 +91,7 @@
         <field name="config">{"metric": "lead_status"}</field>
     </record>
     <record id="marketing_widget_table_recent" model="xammer.dashboard.widget">
-        <field name="name">Recent leads</field>
+        <field name="name">Recent Marketing Leads</field>
         <field name="section_id" ref="marketing_section_pipeline"/>
         <field name="widget_type">table</field>
         <field name="provider">marketing</field>
@@ -125,10 +126,10 @@
         <field name="name">Lead Tracking</field>
         <field name="dashboard_id" ref="marketing_dashboard"/>
         <field name="description">Leads from website forms and the website chatbot: source, status, owner and follow-up.</field>
-        <field name="sequence">5</field>
+        <field name="sequence">15</field>
     </record>
     <record id="marketing_widget_tracking_kpi_total" model="xammer.dashboard.widget">
-        <field name="name">Total Marketing Leads</field>
+        <field name="name">Marketing Leads</field>
         <field name="section_id" ref="marketing_section_tracking"/>
         <field name="widget_type">kpi</field>
         <field name="provider">marketing</field>
@@ -182,7 +183,7 @@
         <field name="config">{"metric": "tracking_converted"}</field>
     </record>
     <record id="marketing_widget_tracking_chart_source" model="xammer.dashboard.widget">
-        <field name="name">Leads by Source</field>
+        <field name="name">Leads by Marketing Source</field>
         <field name="section_id" ref="marketing_section_tracking"/>
         <field name="widget_type">chart</field>
         <field name="provider">marketing</field>
