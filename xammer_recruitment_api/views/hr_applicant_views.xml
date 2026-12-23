@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="hr_applicant_view_form_xammer" model="ir.ui.view">
+        <field name="name">hr.applicant.form.xammer.careers</field>
+        <field name="model">hr.applicant</field>
+        <field name="inherit_id" ref="hr_recruitment.hr_applicant_view_form"/>
+        <field name="arch" type="xml">
+            <field name="linkedin_profile" position="after">
+                <field name="xammer_consent_date" invisible="not xammer_consent_date"/>
+                <field name="xammer_consent_policy" invisible="not xammer_consent_date" widget="url"/>
+                <field name="xammer_consent_ip" invisible="not xammer_consent_date" groups="hr_recruitment.group_hr_recruitment_manager"/>
+            </field>
+        </field>
+    </record>
+</odoo>
