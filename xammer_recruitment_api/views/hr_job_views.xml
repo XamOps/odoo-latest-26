@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="hr_job_view_form_xammer" model="ir.ui.view">
+        <field name="name">hr.job.form.xammer.careers</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_form"/>
+        <field name="arch" type="xml">
+            <group name="job_posting" position="after">
+                <group name="xammer_careers" string="Xammer.com Careers">
+                    <field name="xammer_published" widget="boolean_toggle"/>
+                    <field name="xammer_published_date" invisible="not xammer_published_date"/>
+                    <field name="xammer_experience" placeholder="e.g. 2-4 years"/>
+                    <field name="xammer_location" placeholder="e.g. Delhi / Remote"/>
+                    <field name="xammer_deadline"/>
+                </group>
+            </group>
+        </field>
+    </record>
+
+    <record id="hr_job_view_tree_xammer" model="ir.ui.view">
+        <field name="name">hr.job.list.xammer.careers</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_hr_job_tree"/>
+        <field name="arch" type="xml">
+            <field name="name" position="after">
+                <field name="xammer_published" string="On Xammer.com" widget="boolean_toggle" optional="show"/>
+                <field name="xammer_deadline" optional="hide"/>
+            </field>
+        </field>
+    </record>
+
+    <record id="hr_job_view_search_xammer" model="ir.ui.view">
+        <field name="name">hr.job.search.xammer.careers</field>
+        <field name="model">hr.job</field>
+        <field name="inherit_id" ref="hr.view_job_filter"/>
+        <field name="arch" type="xml">
+            <filter name="archived" position="before">
+                <filter name="xammer_published" string="On Xammer.com" domain="[('xammer_published', '=', True)]"/>
+                <separator/>
+            </filter>
+        </field>
+    </record>
+</odoo>

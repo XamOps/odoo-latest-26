@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo noupdate="1">
+    <!-- Applicants from the website get this native source, so HR can filter on it. -->
+    <record id="utm_source_xammer_careers" model="utm.source">
+        <field name="name">Xammer.com Careers</field>
+    </record>
+
+    <!-- Settings (Settings > Technical > System Parameters). Kept on module upgrade. -->
+    <record id="param_allowed_origins" model="ir.config_parameter">
+        <field name="key">xammer_recruitment_api.allowed_origins</field>
+        <field name="value">https://xammer.com,https://www.xammer.com</field>
+    </record>
+    <record id="param_captcha_provider" model="ir.config_parameter">
+        <field name="key">xammer_recruitment_api.captcha_provider</field>
+        <field name="value">turnstile</field>
+    </record>
+    <record id="param_max_resume_mb" model="ir.config_parameter">
+        <field name="key">xammer_recruitment_api.max_resume_mb</field>
+        <field name="value">5</field>
+    </record>
+    <record id="param_rate_limit_ip" model="ir.config_parameter">
+        <field name="key">xammer_recruitment_api.rate_limit_ip_per_hour</field>
+        <field name="value">10</field>
+    </record>
+    <record id="param_rate_limit_email" model="ir.config_parameter">
+        <field name="key">xammer_recruitment_api.rate_limit_email_per_day</field>
+        <field name="value">5</field>
+    </record>
+    <record id="param_cache_max_age" model="ir.config_parameter">
+        <field name="key">xammer_recruitment_api.cache_max_age</field>
+        <field name="value">60</field>
+    </record>
+    <record id="param_privacy_policy_url" model="ir.config_parameter">
+        <field name="key">xammer_recruitment_api.privacy_policy_url</field>
+        <field name="value">https://xammer.com/privacy-policy</field>
+    </record>
+</odoo>

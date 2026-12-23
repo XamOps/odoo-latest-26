@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_xammer_careers_attempt_system,xammer.careers.attempt system,model_xammer_careers_attempt,base.group_system,1,0,0,1
