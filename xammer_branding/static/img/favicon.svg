@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-30 -105.5 928 928">
-  <!-- Xammer X, traced from fevicon.png. Transparent background: black on light tabs, white on dark tabs. -->
-  <style>
-    path { fill: #000; }
-    @media (prefers-color-scheme: dark) { path { fill: #fff; } }
-  </style>
-  <path d="M714 0 L867 0 L467 400 L671 606 L520 606 L390 477 L151 716 L0 716 L314 401 L100 186 L252 186 L391 324 Z"/>
-</svg>
