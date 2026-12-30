@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+<t t-name="xammer_notification_center.NotificationBell">
+    <Dropdown position="'bottom-end'" state="dropdown" beforeOpen.bind="onBeforeOpen" menuClass="'o-xammer-notif-menu p-0'">
+        <button class="o-xammer-notif-bell" title="Notifications">
+            <i class="fa fa-lg fa-bell" role="img" aria-label="Notifications"/>
+            <span t-if="state.unread" class="o-xammer-notif-counter badge rounded-pill text-bg-danger">
+                <t t-esc="state.unread > 99 ? '99+' : state.unread"/>
+            </span>
+        </button>
+        <t t-set-slot="content">
+            <div class="o-xammer-notif-panel">
+                <div class="d-flex align-items-center justify-content-between px-3 py-2 border-bottom">
+                    <strong>Notifications</strong>
+                    <div class="d-flex gap-2">
+                        <button t-if="state.unread" class="btn btn-link btn-sm p-0" t-on-click="markAllRead">Mark all as read</button>
+                        <button class="btn btn-link btn-sm p-0 text-muted" t-on-click="openPreferences" title="Notification preferences">
+                            <i class="fa fa-cog"/>
+                        </button>
+                    </div>
+                </div>
+                <div t-if="permissionState === 'prompt'" class="alert alert-info rounded-0 m-0 py-2 px-3 small d-flex align-items-center justify-content-between">
+                    <span>Get notified even when Odoo is minimized.</span>
+                    <button class="btn btn-primary btn-sm ms-2" t-on-click="enableDesktop">Enable desktop notifications</button>
+                </div>
+                <div t-elif="permissionState === 'denied'" class="alert alert-warning rounded-0 m-0 py-2 px-3 small">
+                    Desktop notifications are blocked in this browser. Allow them in the browser's site settings.
+                </div>
+                <div class="o-xammer-notif-list">
+                    <div t-if="!state.items.length" class="text-center text-muted p-4">
+                        <i class="fa fa-bell-slash-o fa-2x d-block mb-2 opacity-50"/>
+                        You're all caught up.
+                    </div>
+                    <t t-foreach="state.items" t-as="item" t-key="item.id">
+                        <div t-attf-class="o-xammer-notif-item d-flex gap-2 px-3 py-2 border-bottom cursor-pointer #{item.is_read ? '' : 'o-unread'} o-priority-#{item.priority}"
+                             t-on-click="() => this.open(item)">
+                            <div class="o-xammer-notif-icon flex-shrink-0">
+                                <i t-attf-class="fa fa-fw #{item.icon}"/>
+                            </div>
+                            <div class="flex-grow-1 overflow-hidden">
+                                <div class="d-flex align-items-center gap-1">
+                                    <span t-if="!item.is_read" class="o-xammer-notif-dot flex-shrink-0" title="Unread"/>
+                                    <span class="text-truncate fw-semibold" t-esc="item.title"/>
+                                    <span t-if="item.priority === 'urgent'" class="badge text-bg-danger ms-auto">Urgent</span>
+                                    <span t-elif="item.priority === 'important'" class="badge text-bg-warning ms-auto">Important</span>
+                                </div>
+                                <div t-if="item.message" class="small text-muted text-truncate" t-esc="item.message"/>
+                                <div class="small text-muted opacity-75">
+                                    <t t-esc="formatDate(item.date)"/><t t-if="item.sender"> · <t t-esc="item.sender"/></t>
+                                </div>
+                            </div>
+                            <div class="d-flex flex-column gap-1 flex-shrink-0">
+                                <button t-if="!item.is_read" class="btn btn-link btn-sm p-0 text-muted" title="Mark as read"
+                                        t-on-click.stop="() => this.markRead(item)"><i class="fa fa-check"/></button>
+                                <button class="btn btn-link btn-sm p-0 text-muted" title="Clear"
+                                        t-on-click.stop="() => this.clear(item)"><i class="fa fa-times"/></button>
+                            </div>
+                        </div>
+                    </t>
+                </div>
+                <div class="d-flex justify-content-between px-3 py-2">
+                    <button class="btn btn-link btn-sm p-0" t-on-click="openHistory">View all notifications</button>
+                    <button class="btn btn-link btn-sm p-0 text-muted" t-on-click="sendTest" title="Send yourself a test notification (sound and popup preview)">Send test</button>
+                </div>
+            </div>
+        </t>
+    </Dropdown>
+</t>
+</templates>

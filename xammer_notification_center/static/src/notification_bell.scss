@@ -1,0 +1,48 @@
+.o-xammer-notif-bell {
+    position: relative;
+}
+.o-xammer-notif-counter {
+    position: absolute;
+    top: 2px;
+    right: -2px;
+    font-size: 0.65rem;
+    padding: 0.2em 0.45em;
+}
+.o-xammer-notif-panel {
+    width: 380px;
+    max-width: 95vw;
+}
+.o-xammer-notif-list {
+    max-height: 60vh;
+    overflow-y: auto;
+}
+.o-xammer-notif-item {
+    &:hover {
+        background-color: var(--list-group-action-hover-bg, rgba(0, 0, 0, 0.04));
+    }
+    &.o-unread {
+        background-color: rgba($o-action, 0.06);
+    }
+    &.o-priority-urgent {
+        border-left: 3px solid $danger;
+    }
+    &.o-priority-important {
+        border-left: 3px solid $warning;
+    }
+}
+.o-xammer-notif-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba($o-action, 0.12);
+    color: $o-action;
+}
+.o-xammer-notif-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background-color: $o-action;
+}
