@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_crm_sales_hierarchy" name="Sales Hierarchy"
+              parent="crm.crm_menu_config" action="crm_team_action_hierarchy" sequence="4"
+              groups="xammer_crm_hierarchy.group_crm_sales_manager,sales_team.group_sale_manager"/>
+    <menuitem id="menu_crm_lead_owner_history" name="Lead Ownership History"
+              parent="crm.crm_menu_config" action="crm_lead_owner_history_action" sequence="30"
+              groups="xammer_crm_hierarchy.group_crm_team_leader,sales_team.group_sale_manager"/>
+    <menuitem id="menu_res_partner_owner_history" name="Customer Ownership History"
+              parent="crm.crm_menu_config" action="res_partner_owner_history_action" sequence="31"
+              groups="xammer_crm_hierarchy.group_crm_team_leader,sales_team.group_sale_manager"/>
+</odoo>
