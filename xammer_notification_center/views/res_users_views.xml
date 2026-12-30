@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- "My Preferences" (each user edits their own) -->
+    <record id="view_users_form_simple_modif_notifications" model="ir.ui.view">
+        <field name="name">res.users.preferences.form.xammer.notifications</field>
+        <field name="model">res.users</field>
+        <field name="inherit_id" ref="base.view_users_form_simple_modif"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="Notifications" name="xammer_notifications">
+                    <group>
+                        <group string="Delivery">
+                            <field name="xammer_notify_desktop" widget="boolean_toggle" readonly="0"/>
+                            <field name="xammer_notify_push" widget="boolean_toggle" readonly="0"
+                                   invisible="not xammer_notify_desktop"/>
+                            <field name="xammer_notify_sound" widget="boolean_toggle" readonly="0"/>
+                            <field name="xammer_min_priority" readonly="0"/>
+                            <field name="xammer_dnd" widget="boolean_toggle" readonly="0"/>
+                        </group>
+                        <group string="Notify me about">
+                            <field name="xammer_cat_crm" widget="boolean_toggle" readonly="0"/>
+                            <field name="xammer_cat_sales" widget="boolean_toggle" readonly="0"/>
+                            <field name="xammer_cat_activity" widget="boolean_toggle" readonly="0"/>
+                            <field name="xammer_cat_mention" widget="boolean_toggle" readonly="0"/>
+                            <field name="xammer_cat_calendar" widget="boolean_toggle" readonly="0"/>
+                            <field name="xammer_cat_admin" widget="boolean_toggle" readonly="0"
+                                   groups="base.group_system"/>
+                        </group>
+                        <group string="Quiet hours">
+                            <field name="xammer_quiet_hours" widget="boolean_toggle" readonly="0"/>
+                            <field name="xammer_quiet_start" widget="float_time" readonly="0"
+                                   invisible="not xammer_quiet_hours"/>
+                            <field name="xammer_quiet_end" widget="float_time" readonly="0"
+                                   invisible="not xammer_quiet_hours"/>
+                        </group>
+                        <group string="Working hours">
+                            <field name="xammer_working_hours_only" widget="boolean_toggle" readonly="0"/>
+                            <field name="xammer_work_start" widget="float_time" readonly="0"
+                                   invisible="not xammer_working_hours_only"/>
+                            <field name="xammer_work_end" widget="float_time" readonly="0"
+                                   invisible="not xammer_working_hours_only"/>
+                            <field name="xammer_work_weekdays_only" widget="boolean_toggle" readonly="0"
+                                   invisible="not xammer_working_hours_only"/>
+                        </group>
+                    </group>
+                    <div class="text-muted small">
+                        Outside working hours, during quiet hours and in Do Not Disturb, notifications are kept
+                        in the bell without popup, sound or push. Urgent notifications ignore quiet and working
+                        hours, but not Do Not Disturb. Chat messages, Inbox notifications and calls follow the
+                        Discuss settings. Desktop notifications must also be allowed in the browser
+                        (bell menu &gt; Enable desktop notifications).
+                    </div>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>

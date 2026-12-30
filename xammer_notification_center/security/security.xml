@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Strictly personal: nobody, including administrators, reads someone else's notifications
+         through the normal interface or the API. -->
+    <record id="rule_notification_own" model="ir.rule">
+        <field name="name">Notifications: own only</field>
+        <field name="model_id" ref="model_xammer_notification"/>
+        <field name="domain_force">[('user_id', '=', user.id)]</field>
+        <field name="groups" eval="[(4, ref('base.group_user'))]"/>
+    </record>
+</odoo>
