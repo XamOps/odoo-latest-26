@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="crm_lead_transfer_wizard_view_form" model="ir.ui.view">
+        <field name="name">crm.lead.transfer.wizard.form</field>
+        <field name="model">crm.lead.transfer.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Transfer Leads">
+                <group>
+                    <field name="lead_ids" widget="many2many_tags" options="{'no_create': True}"/>
+                    <field name="user_id" options="{'no_create': True}"/>
+                    <field name="team_id" options="{'no_create': True}"/>
+                    <field name="reason" placeholder="Why is this lead being transferred?"/>
+                </group>
+                <footer>
+                    <button name="action_transfer" string="Transfer" type="object" class="btn-primary" data-hotkey="q"/>
+                    <button string="Cancel" special="cancel" data-hotkey="x"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="crm_lead_transfer_wizard_action" model="ir.actions.act_window">
+        <field name="name">Transfer Leads</field>
+        <field name="res_model">crm.lead.transfer.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="crm.model_crm_lead"/>
+        <field name="binding_view_types">list,form</field>
+        <field name="group_ids" eval="[(4, ref('xammer_crm_hierarchy.group_crm_team_leader'))]"/>
+    </record>
+</odoo>

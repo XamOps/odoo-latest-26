@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ===================== Groups =====================
+         Reuses the standard chain (Own Documents < All Documents < Administrator).
+         Team Leader and Sales Manager imply ONLY "Own Documents": their wider scope comes
+         from the team-based rules below, never from "All Documents".
+         Head of Sales implies "All Documents" (all leads/teams) but NOT CRM Administrator
+         and NOT any technical administration group. -->
+    <record id="res_groups_privilege_crm_hierarchy" model="res.groups.privilege">
+        <field name="name">Sales Hierarchy</field>
+        <field name="sequence">2</field>
+        <field name="category_id" ref="base.module_category_sales"/>
+    </record>
+    <record id="group_crm_team_leader" model="res.groups">
+        <field name="name">Team Leader</field>
+        <field name="sequence">10</field>
+        <field name="privilege_id" ref="res_groups_privilege_crm_hierarchy"/>
+        <field name="implied_ids" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="comment">Sees and manages leads of the teams where the user is Team Leader.</field>
+    </record>
+    <record id="group_crm_sales_manager" model="res.groups">
+        <field name="name">Sales Manager</field>
+        <field name="sequence">20</field>
+        <field name="privilege_id" ref="res_groups_privilege_crm_hierarchy"/>
+        <field name="implied_ids" eval="[(4, ref('group_crm_team_leader'))]"/>
+        <field name="comment">Sees and manages leads of the teams where the user is Sales Manager.</field>
+    </record>
+    <record id="group_crm_head_of_sales" model="res.groups">
+        <field name="name">Head of Sales</field>
+        <field name="sequence">30</field>
+        <field name="privilege_id" ref="res_groups_privilege_crm_hierarchy"/>
+        <field name="implied_ids" eval="[(4, ref('group_crm_sales_manager')), (4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+        <field name="comment">Sees and manages all sales teams and leads. No technical administration rights.</field>
+    </record>
+
+    <!-- Sales Configuration menu is limited to CRM Administrators in core. -->
+    <record id="crm.crm_menu_config" model="ir.ui.menu">
+        <field name="group_ids" eval="[(4, ref('group_crm_sales_manager')), (4, ref('group_crm_head_of_sales'))]"/>
+    </record>
+
+    <!-- ===================== crm.lead rules ===================== -->
+    <!-- The core rule shows every unassigned lead of every team to every salesperson.
+         It is replaced by a team-scoped queue (leads without any team stay visible, as before). -->
+    <function model="ir.rule" name="write">
+        <value eval="[ref('crm.crm_rule_personal_lead')]"/>
+        <value eval="{'active': False}"/>
+    </function>
+
+    <record id="rule_lead_own_and_team_queue" model="ir.rule">
+        <field name="name">Leads: own and unassigned of own teams</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="domain_force">['|', ('user_id', '=', user.id),
+            '&amp;', ('user_id', '=', False),
+            '|', ('team_id', '=', False),
+            ('team_id', 'any', ['|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('user_id', '=', user.id), ('active', '=', True)])])]</field>
+    </record>
+    <record id="rule_lead_same_team_read" model="ir.rule">
+        <field name="name">Leads: read all leads of own teams</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[('team_id', 'any', ['|', ('user_id', '=', user.id), ('crm_team_member_ids', 'any', [('user_id', '=', user.id), ('active', '=', True)])])]</field>
+    </record>
+    <record id="rule_lead_team_leader" model="ir.rule">
+        <field name="name">Leads: Team Leader manages own teams</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="groups" eval="[(4, ref('group_crm_team_leader'))]"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[('team_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_lead_sales_manager" model="ir.rule">
+        <field name="name">Leads: Sales Manager manages managed teams</field>
+        <field name="model_id" ref="crm.model_crm_lead"/>
+        <field name="groups" eval="[(4, ref('group_crm_sales_manager'))]"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[('team_id.sales_manager_id', '=', user.id)]</field>
+    </record>
+
+    <!-- ===================== Activity report (team reporting) ===================== -->
+    <record id="rule_activity_report_team_leader" model="ir.rule">
+        <field name="name">Activity report: Team Leader reads own teams</field>
+        <field name="model_id" ref="crm.model_crm_activity_report"/>
+        <field name="groups" eval="[(4, ref('group_crm_team_leader'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[('team_id.user_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_activity_report_sales_manager" model="ir.rule">
+        <field name="name">Activity report: Sales Manager reads managed teams</field>
+        <field name="model_id" ref="crm.model_crm_activity_report"/>
+        <field name="groups" eval="[(4, ref('group_crm_sales_manager'))]"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[('team_id.sales_manager_id', '=', user.id)]</field>
+    </record>
+
+    <!-- ===================== Hierarchy administration ===================== -->
+    <!-- Sales Manager: may edit only the teams (and memberships) they manage ("Limited"). -->
+    <record id="rule_team_sales_manager_write" model="ir.rule">
+        <field name="name">Sales Team: Sales Manager edits managed teams</field>
+        <field name="model_id" ref="sales_team.model_crm_team"/>
+        <field name="groups" eval="[(4, ref('group_crm_sales_manager'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+        <field name="domain_force">[('sales_manager_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_team_member_sales_manager" model="ir.rule">
+        <field name="name">Team Member: Sales Manager edits managed teams</field>
+        <field name="model_id" ref="sales_team.model_crm_team_member"/>
+        <field name="groups" eval="[(4, ref('group_crm_sales_manager'))]"/>
+        <field name="perm_read" eval="False"/>
+        <field name="domain_force">[('crm_team_id.sales_manager_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_team_member_head_of_sales" model="ir.rule">
+        <field name="name">Team Member: Head of Sales edits all</field>
+        <field name="model_id" ref="sales_team.model_crm_team_member"/>
+        <field name="groups" eval="[(4, ref('group_crm_head_of_sales'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+
+    <!-- ===================== History models (read-only for users) ===================== -->
+    <record id="rule_lead_history_visible_leads" model="ir.rule">
+        <field name="name">Lead ownership history: leads the user can read</field>
+        <field name="model_id" ref="model_crm_lead_owner_history"/>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="domain_force">[('lead_id', 'any', [('active', 'in', [True, False])])]</field>
+    </record>
+    <record id="rule_lead_history_all" model="ir.rule">
+        <field name="name">Lead ownership history: all (All Documents)</field>
+        <field name="model_id" ref="model_crm_lead_owner_history"/>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_partner_history_visible" model="ir.rule">
+        <field name="name">Customer ownership history: customers the user can read</field>
+        <field name="model_id" ref="model_res_partner_owner_history"/>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman'))]"/>
+        <field name="domain_force">[('partner_id', 'any', [('active', 'in', [True, False])])]</field>
+    </record>
+    <record id="rule_partner_history_all" model="ir.rule">
+        <field name="name">Customer ownership history: all (All Documents)</field>
+        <field name="model_id" ref="model_res_partner_owner_history"/>
+        <field name="groups" eval="[(4, ref('sales_team.group_sale_salesman_all_leads'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>
