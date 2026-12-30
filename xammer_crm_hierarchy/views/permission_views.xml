@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- ================= Role permissions ================= -->
+    <record id="xammer_crm_permission_view_list_role" model="ir.ui.view">
+        <field name="name">xammer.crm.permission.list.role</field>
+        <field name="model">xammer.crm.permission</field>
+        <field name="arch" type="xml">
+            <list string="Role Permissions" editable="bottom" create="0" delete="0"
+                  decoration-muted="not enabled">
+                <field name="allowed_scope_ids" column_invisible="1"/>
+                <field name="has_scope" column_invisible="1"/>
+                <field name="role" readonly="1"/>
+                <field name="code" readonly="1"/>
+                <field name="enabled" widget="boolean_toggle"/>
+                <field name="scope_id" options="{'no_create': True, 'no_open': True}"
+                       domain="[('id', 'in', allowed_scope_ids)]" readonly="not has_scope"/>
+                <field name="allow_grants" widget="boolean_toggle"
+                       help="When on, a team or an individual may enable this permission although it is off here, up to the maximum scope."/>
+                <field name="max_scope_id" options="{'no_create': True, 'no_open': True}"
+                       domain="[('id', 'in', allowed_scope_ids)]" readonly="not has_scope" optional="show"/>
+                <field name="reason" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="xammer_crm_permission_view_search" model="ir.ui.view">
+        <field name="name">xammer.crm.permission.search</field>
+        <field name="model">xammer.crm.permission</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="code"/>
+                <field name="role"/>
+                <field name="team_id"/>
+                <field name="user_id"/>
+                <filter string="Enabled" name="enabled" domain="[('enabled', '=', True)]"/>
+                <filter string="Disabled / Denied" name="disabled" domain="[('enabled', '=', False)]"/>
+                <group>
+                    <filter string="Role" name="group_role" context="{'group_by': 'role'}"/>
+                    <filter string="Team" name="group_team" context="{'group_by': 'team_id'}"/>
+                    <filter string="User" name="group_user" context="{'group_by': 'user_id'}"/>
+                    <filter string="Permission" name="group_code" context="{'group_by': 'code'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="xammer_crm_permission_action_role" model="ir.actions.act_window">
+        <field name="name">Role Permissions</field>
+        <field name="res_model">xammer.crm.permission</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('level', '=', 'role')]</field>
+        <field name="context">{'default_level': 'role', 'search_default_group_role': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('xammer_crm_permission_view_list_role')})]"/>
+        <field name="search_view_id" ref="xammer_crm_permission_view_search"/>
+    </record>
+
+    <!-- ================= Team overrides ================= -->
+    <record id="xammer_crm_permission_view_list_team" model="ir.ui.view">
+        <field name="name">xammer.crm.permission.list.team</field>
+        <field name="model">xammer.crm.permission</field>
+        <field name="arch" type="xml">
+            <list string="Team Permissions" editable="bottom" decoration-danger="not enabled">
+                <field name="level" column_invisible="1"/>
+                <field name="allowed_scope_ids" column_invisible="1"/>
+                <field name="has_scope" column_invisible="1"/>
+                <field name="team_id" options="{'no_create': True}" required="1"/>
+                <field name="role" required="1"/>
+                <field name="code" required="1"/>
+                <field name="enabled" widget="boolean_toggle"
+                       help="Off = explicit deny for this role in this team."/>
+                <field name="scope_id" options="{'no_create': True, 'no_open': True}"
+                       domain="[('id', 'in', allowed_scope_ids)]" readonly="not has_scope"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+    <record id="xammer_crm_permission_action_team" model="ir.actions.act_window">
+        <field name="name">Team Permissions</field>
+        <field name="res_model">xammer.crm.permission</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('level', '=', 'team')]</field>
+        <field name="context">{'default_level': 'team', 'search_default_group_team': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('xammer_crm_permission_view_list_team')})]"/>
+        <field name="search_view_id" ref="xammer_crm_permission_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No team overrides: every team inherits the role permissions</p>
+            <p>Add a line to allow or deny one permission for one role inside one team.
+               Select lines and use Action &gt; Reset to inherited to go back to the role defaults.</p>
+        </field>
+    </record>
+
+    <!-- ================= Individual exceptions ================= -->
+    <record id="xammer_crm_permission_view_list_user" model="ir.ui.view">
+        <field name="name">xammer.crm.permission.list.user</field>
+        <field name="model">xammer.crm.permission</field>
+        <field name="arch" type="xml">
+            <list string="Individual Permissions" editable="bottom" decoration-danger="not enabled">
+                <field name="level" column_invisible="1"/>
+                <field name="allowed_scope_ids" column_invisible="1"/>
+                <field name="has_scope" column_invisible="1"/>
+                <field name="user_id" options="{'no_create': True}" required="1"/>
+                <field name="user_role" readonly="1"/>
+                <field name="code" required="1"/>
+                <field name="enabled" widget="boolean_toggle"
+                       help="Off = explicit deny for this user."/>
+                <field name="scope_id" options="{'no_create': True, 'no_open': True}"
+                       domain="[('id', 'in', allowed_scope_ids)]" readonly="not has_scope"/>
+                <field name="reason"/>
+            </list>
+        </field>
+    </record>
+    <record id="xammer_crm_permission_action_user" model="ir.actions.act_window">
+        <field name="name">Individual Permissions</field>
+        <field name="res_model">xammer.crm.permission</field>
+        <field name="view_mode">list</field>
+        <field name="domain">[('level', '=', 'user')]</field>
+        <field name="context">{'default_level': 'user', 'search_default_group_user': 1}</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'view_mode': 'list', 'view_id': ref('xammer_crm_permission_view_list_user')})]"/>
+        <field name="search_view_id" ref="xammer_crm_permission_view_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No individual exceptions</p>
+            <p>Every user inherits the permissions of their role and team. Add a line to grant or
+               restrict one permission for one person. Exceptions are recorded in the change history.</p>
+        </field>
+    </record>
+
+    <!-- Reset to defaults / inherited -->
+    <record id="xammer_crm_permission_action_reset" model="ir.actions.server">
+        <field name="name">Reset to defaults / inherited</field>
+        <field name="model_id" ref="model_xammer_crm_permission"/>
+        <field name="binding_model_id" ref="model_xammer_crm_permission"/>
+        <field name="binding_view_types">list</field>
+        <field name="state">code</field>
+        <field name="code">records.action_reset()</field>
+        <field name="group_ids" eval="[(4, ref('sales_team.group_sale_manager'))]"/>
+    </record>
+
+    <!-- ================= Effective access ================= -->
+    <record id="xammer_crm_effective_wizard_view_form" model="ir.ui.view">
+        <field name="name">xammer.crm.effective.wizard.form</field>
+        <field name="model">xammer.crm.effective.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Effective Access">
+                <group>
+                    <field name="user_id" options="{'no_create': True}"/>
+                </group>
+                <field name="summary" nolabel="1" readonly="1"/>
+            </form>
+        </field>
+    </record>
+    <record id="xammer_crm_effective_wizard_action" model="ir.actions.act_window">
+        <field name="name">Effective Access Overview</field>
+        <field name="res_model">xammer.crm.effective.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">current</field>
+    </record>
+
+    <!-- ================= Change history ================= -->
+    <record id="xammer_crm_permission_history_view_list" model="ir.ui.view">
+        <field name="name">xammer.crm.permission.history.list</field>
+        <field name="model">xammer.crm.permission.history</field>
+        <field name="arch" type="xml">
+            <list string="Permission Change History" create="0" edit="0" delete="0">
+                <field name="date"/>
+                <field name="changed_by_id"/>
+                <field name="action"/>
+                <field name="level"/>
+                <field name="role"/>
+                <field name="team_id"/>
+                <field name="target_user_id"/>
+                <field name="code"/>
+                <field name="previous_value"/>
+                <field name="new_value"/>
+                <field name="reason" optional="show"/>
+            </list>
+        </field>
+    </record>
+    <record id="xammer_crm_permission_history_view_search" model="ir.ui.view">
+        <field name="name">xammer.crm.permission.history.search</field>
+        <field name="model">xammer.crm.permission.history</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="changed_by_id"/>
+                <field name="team_id"/>
+                <field name="target_user_id"/>
+                <field name="code"/>
+                <group>
+                    <filter string="Changed By" name="group_user" context="{'group_by': 'changed_by_id'}"/>
+                    <filter string="Level" name="group_level" context="{'group_by': 'level'}"/>
+                    <filter string="Permission" name="group_code" context="{'group_by': 'code'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="xammer_crm_permission_history_action" model="ir.actions.act_window">
+        <field name="name">Permission Audit History</field>
+        <field name="res_model">xammer.crm.permission.history</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Daily safety net: effective access is also rebuilt on every hierarchy or permission change -->
+    <record id="ir_cron_rebuild_access" model="ir.cron">
+        <field name="name">CRM Access: rebuild effective access</field>
+        <field name="model_id" ref="model_xammer_crm_access_grant"/>
+        <field name="state">code</field>
+        <field name="code">model.rebuild_all()</field>
+        <field name="interval_number">1</field>
+        <field name="interval_type">days</field>
+    </record>
+</odoo>

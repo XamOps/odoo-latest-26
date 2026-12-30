@@ -1,0 +1,504 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Initial permission matrix. noupdate: administrators change these values in the UI and
+         upgrades never overwrite them. The default_* fields feed "Reset to defaults". -->
+    <data noupdate="1">
+        <record id="perm_employee_view_own" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">view_own</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+        </record>
+        <record id="perm_employee_view_team" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">view_team</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="True"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="True"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_employee_view_leaders" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">view_leaders</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="True"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="True"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_employee_view_managers" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">view_managers</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_employee_view_other_teams" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">view_other_teams</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_all_teams"/>
+            <field name="max_scope_id" ref="scope_all_teams"/>
+            <field name="default_scope_id" ref="scope_all_teams"/>
+            <field name="default_max_scope_id" ref="scope_all_teams"/>
+        </record>
+        <record id="perm_employee_view_unassigned" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">view_unassigned</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="True"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="True"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_employee_create" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">create</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own"/>
+            <field name="max_scope_id" ref="scope_own"/>
+            <field name="default_scope_id" ref="scope_own"/>
+            <field name="default_max_scope_id" ref="scope_own"/>
+        </record>
+        <record id="perm_employee_edit" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">edit</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own"/>
+            <field name="max_scope_id" ref="scope_own"/>
+            <field name="default_scope_id" ref="scope_own"/>
+            <field name="default_max_scope_id" ref="scope_own"/>
+        </record>
+        <record id="perm_employee_delete" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">delete</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own"/>
+            <field name="max_scope_id" ref="scope_own"/>
+            <field name="default_scope_id" ref="scope_own"/>
+            <field name="default_max_scope_id" ref="scope_own"/>
+        </record>
+        <record id="perm_employee_archive" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">archive</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="True"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="True"/>
+            <field name="scope_id" ref="scope_own"/>
+            <field name="max_scope_id" ref="scope_own"/>
+            <field name="default_scope_id" ref="scope_own"/>
+            <field name="default_max_scope_id" ref="scope_own"/>
+        </record>
+        <record id="perm_employee_restore" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">restore</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="True"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="True"/>
+            <field name="scope_id" ref="scope_own"/>
+            <field name="max_scope_id" ref="scope_own"/>
+            <field name="default_scope_id" ref="scope_own"/>
+            <field name="default_max_scope_id" ref="scope_own"/>
+        </record>
+        <record id="perm_employee_assign" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">assign</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="True"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="True"/>
+            <field name="scope_id" ref="scope_own"/>
+            <field name="max_scope_id" ref="scope_own"/>
+            <field name="default_scope_id" ref="scope_own"/>
+            <field name="default_max_scope_id" ref="scope_own"/>
+        </record>
+        <record id="perm_employee_reassign" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">employee</field>
+            <field name="code">reassign</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own"/>
+            <field name="max_scope_id" ref="scope_own"/>
+            <field name="default_scope_id" ref="scope_own"/>
+            <field name="default_max_scope_id" ref="scope_own"/>
+        </record>
+        <record id="perm_leader_view_own" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">view_own</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+        </record>
+        <record id="perm_leader_view_team" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">view_team</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_leader_view_leaders" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">view_leaders</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_leader_view_managers" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">view_managers</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_leader_view_other_teams" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">view_other_teams</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_all_teams"/>
+            <field name="max_scope_id" ref="scope_all_teams"/>
+            <field name="default_scope_id" ref="scope_all_teams"/>
+            <field name="default_max_scope_id" ref="scope_all_teams"/>
+        </record>
+        <record id="perm_leader_view_unassigned" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">view_unassigned</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="True"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="True"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_leader_create" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">create</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_leader_edit" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">edit</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_leader_delete" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">delete</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="True"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="True"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_leader_archive" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">archive</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_leader_restore" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">restore</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_leader_assign" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">assign</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_leader_reassign" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">leader</field>
+            <field name="code">reassign</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_own_team"/>
+            <field name="max_scope_id" ref="scope_own_team"/>
+            <field name="default_scope_id" ref="scope_own_team"/>
+            <field name="default_max_scope_id" ref="scope_own_team"/>
+        </record>
+        <record id="perm_manager_view_own" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">view_own</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+        </record>
+        <record id="perm_manager_view_team" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">view_team</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_managed_teams"/>
+            <field name="max_scope_id" ref="scope_managed_teams"/>
+            <field name="default_scope_id" ref="scope_managed_teams"/>
+            <field name="default_max_scope_id" ref="scope_managed_teams"/>
+        </record>
+        <record id="perm_manager_view_leaders" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">view_leaders</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_managed_teams"/>
+            <field name="max_scope_id" ref="scope_managed_teams"/>
+            <field name="default_scope_id" ref="scope_managed_teams"/>
+            <field name="default_max_scope_id" ref="scope_managed_teams"/>
+        </record>
+        <record id="perm_manager_view_managers" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">view_managers</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_managed_teams"/>
+            <field name="max_scope_id" ref="scope_managed_teams"/>
+            <field name="default_scope_id" ref="scope_managed_teams"/>
+            <field name="default_max_scope_id" ref="scope_managed_teams"/>
+        </record>
+        <record id="perm_manager_view_other_teams" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">view_other_teams</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_all_teams"/>
+            <field name="max_scope_id" ref="scope_all_teams"/>
+            <field name="default_scope_id" ref="scope_all_teams"/>
+            <field name="default_max_scope_id" ref="scope_all_teams"/>
+        </record>
+        <record id="perm_manager_view_unassigned" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">view_unassigned</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="True"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="True"/>
+            <field name="scope_id" ref="scope_managed_teams"/>
+            <field name="max_scope_id" ref="scope_managed_teams"/>
+            <field name="default_scope_id" ref="scope_managed_teams"/>
+            <field name="default_max_scope_id" ref="scope_managed_teams"/>
+        </record>
+        <record id="perm_manager_create" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">create</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_managed_teams"/>
+            <field name="max_scope_id" ref="scope_managed_teams"/>
+            <field name="default_scope_id" ref="scope_managed_teams"/>
+            <field name="default_max_scope_id" ref="scope_managed_teams"/>
+        </record>
+        <record id="perm_manager_edit" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">edit</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_managed_teams"/>
+            <field name="max_scope_id" ref="scope_managed_teams"/>
+            <field name="default_scope_id" ref="scope_managed_teams"/>
+            <field name="default_max_scope_id" ref="scope_managed_teams"/>
+        </record>
+        <record id="perm_manager_delete" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">delete</field>
+            <field name="enabled" eval="False"/>
+            <field name="allow_grants" eval="True"/>
+            <field name="default_enabled" eval="False"/>
+            <field name="default_allow_grants" eval="True"/>
+            <field name="scope_id" ref="scope_managed_teams"/>
+            <field name="max_scope_id" ref="scope_managed_teams"/>
+            <field name="default_scope_id" ref="scope_managed_teams"/>
+            <field name="default_max_scope_id" ref="scope_managed_teams"/>
+        </record>
+        <record id="perm_manager_archive" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">archive</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_managed_teams"/>
+            <field name="max_scope_id" ref="scope_managed_teams"/>
+            <field name="default_scope_id" ref="scope_managed_teams"/>
+            <field name="default_max_scope_id" ref="scope_managed_teams"/>
+        </record>
+        <record id="perm_manager_restore" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">restore</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_managed_teams"/>
+            <field name="max_scope_id" ref="scope_managed_teams"/>
+            <field name="default_scope_id" ref="scope_managed_teams"/>
+            <field name="default_max_scope_id" ref="scope_managed_teams"/>
+        </record>
+        <record id="perm_manager_assign" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">assign</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_managed_teams"/>
+            <field name="max_scope_id" ref="scope_managed_teams"/>
+            <field name="default_scope_id" ref="scope_managed_teams"/>
+            <field name="default_max_scope_id" ref="scope_managed_teams"/>
+        </record>
+        <record id="perm_manager_reassign" model="xammer.crm.permission">
+            <field name="level">role</field>
+            <field name="role">manager</field>
+            <field name="code">reassign</field>
+            <field name="enabled" eval="True"/>
+            <field name="allow_grants" eval="False"/>
+            <field name="default_enabled" eval="True"/>
+            <field name="default_allow_grants" eval="False"/>
+            <field name="scope_id" ref="scope_managed_teams"/>
+            <field name="max_scope_id" ref="scope_managed_teams"/>
+            <field name="default_scope_id" ref="scope_managed_teams"/>
+            <field name="default_max_scope_id" ref="scope_managed_teams"/>
+        </record>
+    </data>
+    <!-- Compute the effective access of every user from the matrix -->
+    <function model="xammer.crm.access.grant" name="rebuild_all"/>
+</odoo>

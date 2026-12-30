@@ -7,13 +7,23 @@ class ResPartner(models.Model):
     _inherit = 'res.partner'
 
     def _xammer_can_transfer(self):
-        """May the current user take a customer relationship away from its current owner?"""
-        scope = self.env['crm.lead']._xammer_reassign_scope()
-        if scope is None:
+        """May the current user take a customer relationship away from its current owner?
+
+        Same authority as reassigning leads: the 'reassign' permission, for the customer's team.
+        """
+        if self.env['crm.lead']._xammer_unrestricted():
             return True
-        if not self.env.user.has_group('xammer_crm_hierarchy.group_crm_team_leader'):
-            return False
-        return all(not partner.team_id or partner.team_id in scope for partner in self)
+        grants = self.env['xammer.crm.access.grant'].sudo()
+        base = [('grantee_id', '=', self.env.uid), ('op', '=', 'reassign')]
+        if grants.search_count(base + [('kind', '=', 'org')]):
+            return True
+        for partner in self:
+            domain = base + [('kind', 'in', ['owned', 'unassigned'])]
+            if partner.team_id:
+                domain += [('team_id', '=', partner.team_id.id)]
+            if not grants.search_count(domain):
+                return False
+        return True
 
     def write(self, vals):
         if 'user_id' not in vals or self.env.su:
@@ -34,6 +44,7 @@ class ResPartner(models.Model):
             'previous_user_id': before[partner.id].id,
             'new_user_id': partner.user_id.id,
             'changed_by_id': self.env.uid,
+            'changed_by_role': self.env.user._xammer_hierarchy_role(),
             'reason': self.env.context.get('xammer_transfer_reason'),
         } for partner in changing if before[partner.id] != partner.user_id])
         return result

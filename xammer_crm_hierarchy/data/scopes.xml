@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Permission scopes (structure; updated on upgrade) -->
+    <record id="scope_own" model="xammer.crm.scope">
+        <field name="name">Own records</field>
+        <field name="code">own</field>
+        <field name="rank">0</field>
+    </record>
+    <record id="scope_own_team" model="xammer.crm.scope">
+        <field name="name">Own team</field>
+        <field name="code">own_team</field>
+        <field name="rank">10</field>
+    </record>
+    <record id="scope_direct_subordinates" model="xammer.crm.scope">
+        <field name="name">Direct subordinates</field>
+        <field name="code">direct_subordinates</field>
+        <field name="rank">20</field>
+    </record>
+    <record id="scope_managed_teams" model="xammer.crm.scope">
+        <field name="name">Managed teams</field>
+        <field name="code">managed_teams</field>
+        <field name="rank">30</field>
+    </record>
+    <record id="scope_all_subordinates" model="xammer.crm.scope">
+        <field name="name">All subordinate employees</field>
+        <field name="code">all_subordinates</field>
+        <field name="rank">40</field>
+    </record>
+    <record id="scope_all_teams" model="xammer.crm.scope">
+        <field name="name">All teams</field>
+        <field name="code">all_teams</field>
+        <field name="rank">50</field>
+    </record>
+    <record id="scope_organization" model="xammer.crm.scope">
+        <field name="name">Entire organization</field>
+        <field name="code">organization</field>
+        <field name="rank">60</field>
+    </record>
+</odoo>

@@ -15,10 +15,13 @@ Extends the standard CRM groups (Own Documents / All Documents / Administrator):
     'author': 'Xammer',
     'depends': ['crm', 'sales_team', 'mail'],
     'data': [
+        'data/scopes.xml',
         'security/security.xml',
         'security/ir.model.access.csv',
+        'data/permission_defaults.xml',
         'views/crm_team_views.xml',
         'views/history_views.xml',
+        'views/permission_views.xml',
         'wizard/crm_lead_transfer_wizard_views.xml',
         'views/menus.xml',
     ],
